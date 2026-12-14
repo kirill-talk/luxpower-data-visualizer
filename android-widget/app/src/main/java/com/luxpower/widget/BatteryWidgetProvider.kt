@@ -259,8 +259,8 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             dimmed: Boolean,
             palette: WidgetPalette
         ): Bitmap {
-            val widthPx = 720
-            val heightPx = 18
+            val widthPx = 1080
+            val heightPx = 36
             val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -304,14 +304,14 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 paint.color = palette.trackColor
                 for (slot in schedule.today) {
                     val edge = slot.endMin * pxPerMinute
-                    if (edge > 1f && edge < widthPx - 1f) {
-                        canvas.drawRect(edge - 1f, 0f, edge + 1f, heightPx.toFloat(), paint)
+                    if (edge > 1.5f && edge < widthPx - 1.5f) {
+                        canvas.drawRect(edge - 1.5f, 0f, edge + 1.5f, heightPx.toFloat(), paint)
                     }
                 }
                 if (!dimmed) {
                     paint.color = palette.textPrimary
-                    paint.strokeWidth = 3f
-                    paint.setShadowLayer(5f, 0f, 0f, palette.textPrimary)
+                    paint.strokeWidth = 4f
+                    paint.setShadowLayer(7f, 0f, 0f, palette.textPrimary)
                     val x = nowMinute * pxPerMinute
                     canvas.drawLine(x, 0f, x, heightPx.toFloat(), paint)
                     paint.setShadowLayer(0f, 0f, 0f, 0)
@@ -324,26 +324,35 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         /**
          * The strip is full-bleed but the card background has 20dp rounded corners;
          * square bitmap corners would poke outside the card silhouette onto the
-         * wallpaper. Erase the parts outside the card's bottom corner arcs
-         * (bitmap is non-uniformly scaled: ~2px/dp wide, ~3.6px/dp tall, hence the
-         * ellipse radii of ~40px horizontally and ~72px vertically for a 20dp radius).
+         * wallpaper. Erase (corner rect minus corner ellipse), clipped to each
+         * corner rect — without clipping, the ellipse spill outside the rect
+         * erases extra bites out of the strip ends. Radii for a 20dp card radius
+         * on the 1080x36 bitmap displayed ~350dp x 8dp: ~62px horizontally,
+         * ~90px vertically (non-uniform scale).
          */
         private fun eraseStripBottomCorners(canvas: Canvas, widthPx: Int, heightPx: Int) {
-            val rx = 44f
-            val ry = 72f
+            val rx = 62f
+            val ry = 90f
             val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
             }
             val h = heightPx.toFloat()
             val w = widthPx.toFloat()
-            val path = Path().apply {
-                fillType = Path.FillType.EVEN_ODD
-                addRect(0f, 0f, rx, h, Path.Direction.CW)
-                addOval(RectF(0f, h - 2 * ry, 2 * rx, h), Path.Direction.CW)
-                addRect(w - rx, 0f, w, h, Path.Direction.CW)
-                addOval(RectF(w - 2 * rx, h - 2 * ry, w, h), Path.Direction.CW)
+            val corners = listOf(
+                RectF(0f, 0f, rx, h) to RectF(0f, h - 2 * ry, 2 * rx, h),
+                RectF(w - rx, 0f, w, h) to RectF(w - 2 * rx, h - 2 * ry, w, h)
+            )
+            for ((cornerRect, ovalRect) in corners) {
+                canvas.save()
+                canvas.clipRect(cornerRect)
+                val path = Path().apply {
+                    fillType = Path.FillType.EVEN_ODD
+                    addRect(cornerRect, Path.Direction.CW)
+                    addOval(ovalRect, Path.Direction.CW)
+                }
+                canvas.drawPath(path, clearPaint)
+                canvas.restore()
             }
-            canvas.drawPath(path, clearPaint)
         }
 
         private fun updateWidgets(
@@ -518,7 +527,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 )
             } catch (_: Exception) {
                 // Never let strip drawing take the whole widget down.
-                Bitmap.createBitmap(720, 18, Bitmap.Config.ARGB_8888).apply {
+                Bitmap.createBitmap(1080, 36, Bitmap.Config.ARGB_8888).apply {
                     eraseColor(palette.trackColor)
                 }
             }

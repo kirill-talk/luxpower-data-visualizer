@@ -13,10 +13,10 @@
         android:layout_weight="1"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingStart="14dp"
-        android:paddingTop="9dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="6dp">
+        android:paddingStart="10dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -26,8 +26,8 @@
 
             <ImageView
                 android:id="@+id/widget_state_icon"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:contentDescription="@string/widget_title"
                 android:src="@drawable/ic_state_idle" />
 
@@ -35,12 +35,12 @@
                 android:id="@+id/widget_soc"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:maxLines="1"
                 android:text="@string/widget_placeholder_soc"
                 android:textColor="#F8FAFC"
                 android:includeFontPadding="false"
-                android:textSize="20sp"
+                android:textSize="21sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -53,7 +53,7 @@
                 android:text=""
                 android:textColor="#22C55E"
                 android:includeFontPadding="false"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <!-- NOTE: plain <View> spacers crash RemoteViews inflation ("Class not allowed"); empty TextView is the safe spacer -->
             <TextView
@@ -72,7 +72,7 @@
                 android:text="@string/widget_waiting_short"
                 android:textColor="#94A3B8"
                 android:includeFontPadding="false"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/widget_btn_refresh"
@@ -85,7 +85,7 @@
                 android:text="↻"
                 android:textColor="#94A3B8"
                 android:includeFontPadding="false"
-                android:textSize="17sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -99,15 +99,15 @@
                 android:text="⚙"
                 android:textColor="#94A3B8"
                 android:includeFontPadding="false"
-                android:textSize="16sp" />
+                android:textSize="17sp" />
         </LinearLayout>
 
         <ProgressBar
             android:id="@+id/widget_progress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="6dp"
-            android:layout_marginTop="6dp"
+            android:layout_height="3dp"
+            android:layout_marginTop="5dp"
             android:indeterminate="false"
             android:max="100"
             android:progress="0"
@@ -117,7 +117,7 @@
             android:id="@+id/widget_schedule_block"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="5dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -128,7 +128,7 @@
                 android:text="●"
                 android:textColor="#22C55E"
                 android:includeFontPadding="false"
-                android:textSize="9sp" />
+                android:textSize="10sp" />
 
             <TextView
                 android:id="@+id/widget_outage"
@@ -140,7 +140,7 @@
                 android:text=""
                 android:textColor="#F8FAFC"
                 android:includeFontPadding="false"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -152,7 +152,7 @@
                 android:text=""
                 android:textColor="#94A3B8"
                 android:includeFontPadding="false"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
 
             <!-- NOTE: plain <View> spacers crash RemoteViews inflation ("Class not allowed"); empty TextView is the safe spacer -->
             <TextView
@@ -170,27 +170,27 @@
                 android:text=""
                 android:textColor="#94A3B8"
                 android:includeFontPadding="false"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/widget_extra"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:text=""
             android:textColor="#94A3B8"
             android:includeFontPadding="false"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
 
     </LinearLayout>
 
     <ImageView
         android:id="@+id/widget_schedule_strip"
         android:layout_width="match_parent"
-        android:layout_height="5dp"
+        android:layout_height="8dp"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/widget_strip_placeholder" />
