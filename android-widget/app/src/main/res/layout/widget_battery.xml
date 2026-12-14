@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- VoltFlow UA widget 4x1: state icon + SOC + ·ETA | time + refresh + settings;
-     thin battery bar; grid status row; full-bleed 6dp schedule strip at the bottom edge.
+     thin battery bar; grid status row; full-bleed 5dp schedule strip at the bottom edge.
      Root horizontal padding is zero so the strip bleeds edge-to-edge; the inner
-     container carries the 12dp content padding. -->
+     container carries the 12dp content padding.
+     Height budget: the whole stack must fit a 56dp-minimum 1-cell height
+     (rows ~17dp + 4dp+3dp bar + 4dp + ~13dp row, 4dp/3dp padding, 5dp strip ≈ 53dp),
+     otherwise launchers clip the status row and draw the strip outside the card. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -17,9 +20,9 @@
         android:gravity="center_vertical"
         android:orientation="vertical"
         android:paddingStart="12dp"
-        android:paddingTop="8dp"
+        android:paddingTop="4dp"
         android:paddingEnd="10dp"
-        android:paddingBottom="6dp">
+        android:paddingBottom="3dp">
 
         <!-- Row 1 -->
         <LinearLayout
@@ -30,8 +33,8 @@
 
             <ImageView
                 android:id="@+id/widget_state_icon"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
                 android:contentDescription="@string/widget_title"
                 android:src="@drawable/ic_state_idle" />
 
@@ -40,10 +43,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="@string/widget_placeholder_soc"
                 android:textColor="#F8FAFC"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -52,6 +56,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text=""
                 android:textColor="#22C55E"
@@ -70,6 +75,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4dp"
                 android:fontFamily="monospace"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="@string/widget_waiting_short"
                 android:textColor="#94A3B8"
@@ -79,26 +85,28 @@
                 android:id="@+id/widget_btn_refresh"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:paddingStart="5dp"
-                android:paddingTop="2dp"
+                android:paddingTop="1dp"
                 android:paddingEnd="4dp"
-                android:paddingBottom="2dp"
+                android:paddingBottom="1dp"
                 android:text="↻"
                 android:textColor="#94A3B8"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widget_btn_settings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:paddingStart="3dp"
-                android:paddingTop="2dp"
+                android:paddingTop="1dp"
                 android:paddingEnd="2dp"
-                android:paddingBottom="2dp"
+                android:paddingBottom="1dp"
                 android:text="⚙"
                 android:textColor="#94A3B8"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <!-- Row 2: ultra-thin battery bar -->
@@ -106,8 +114,8 @@
             android:id="@+id/widget_progress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="4dp"
-            android:layout_marginTop="6dp"
+            android:layout_height="3dp"
+            android:layout_marginTop="4dp"
             android:indeterminate="false"
             android:max="100"
             android:progress="0"
@@ -118,7 +126,7 @@
             android:id="@+id/widget_schedule_block"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -126,6 +134,7 @@
                 android:id="@+id/widget_grid_dot"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="●"
                 android:textColor="#22C55E"
                 android:textSize="8sp" />
@@ -136,6 +145,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text=""
                 android:textColor="#F8FAFC"
@@ -147,6 +157,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text=""
                 android:textColor="#94A3B8"
@@ -164,6 +175,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text=""
                 android:textColor="#94A3B8"
@@ -176,7 +188,7 @@
     <ImageView
         android:id="@+id/widget_schedule_strip"
         android:layout_width="match_parent"
-        android:layout_height="6dp"
+        android:layout_height="5dp"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/widget_strip_placeholder" />

@@ -11,6 +11,10 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.RectF
 import android.graphics.Shader
 import android.os.Bundle
 import android.widget.RemoteViews
@@ -274,10 +278,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 )
                 canvas.drawRect(0f, 0f, widthPx.toFloat(), heightPx.toFloat(), paint)
                 paint.shader = null
-                return bitmap
-            }
-
-            if (schedule != null) {
+            } else if (schedule != null) {
                 val pxPerMinute = widthPx / 1440f
                 for (slot in schedule.today) {
                     val color = when (slot.status) {
@@ -316,7 +317,33 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                     paint.setShadowLayer(0f, 0f, 0f, 0)
                 }
             }
+            eraseStripBottomCorners(canvas, widthPx, heightPx)
             return bitmap
+        }
+
+        /**
+         * The strip is full-bleed but the card background has 20dp rounded corners;
+         * square bitmap corners would poke outside the card silhouette onto the
+         * wallpaper. Erase the parts outside the card's bottom corner arcs
+         * (bitmap is non-uniformly scaled: ~2px/dp wide, ~3.6px/dp tall, hence the
+         * ellipse radii of ~40px horizontally and ~72px vertically for a 20dp radius).
+         */
+        private fun eraseStripBottomCorners(canvas: Canvas, widthPx: Int, heightPx: Int) {
+            val rx = 44f
+            val ry = 72f
+            val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+            }
+            val h = heightPx.toFloat()
+            val w = widthPx.toFloat()
+            val path = Path().apply {
+                fillType = Path.FillType.EVEN_ODD
+                addRect(0f, 0f, rx, h, Path.Direction.CW)
+                addOval(RectF(0f, h - 2 * ry, 2 * rx, h), Path.Direction.CW)
+                addRect(w - rx, 0f, w, h, Path.Direction.CW)
+                addOval(RectF(w - 2 * rx, h - 2 * ry, w, h), Path.Direction.CW)
+            }
+            canvas.drawPath(path, clearPaint)
         }
 
         private fun updateWidgets(

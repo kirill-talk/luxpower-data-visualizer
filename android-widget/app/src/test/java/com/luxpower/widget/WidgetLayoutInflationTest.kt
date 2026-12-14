@@ -7,6 +7,7 @@ import android.widget.ImageView
 import android.widget.RemoteViews
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -41,6 +42,49 @@ class WidgetLayoutInflationTest {
         val root = applyWidget(R.layout.widget_battery)
         assertNotNull(root.findViewById<ImageView>(R.id.widget_schedule_strip))
         assertNotNull(root.findViewById<ImageView>(R.id.widget_state_icon))
+    }
+
+    private fun absoluteTop(view: android.view.View, root: android.view.View): Int {
+        var top = view.top
+        var parent = view.parent as? android.view.View
+        while (parent != null && parent !== root) {
+            top += parent.top
+            parent = parent.parent as? android.view.View
+        }
+        return top
+    }
+
+    /**
+     * Regression: at the declared minimum height (56dp) every content row must
+     * stay inside the card — the status row must not be clipped at the bottom
+     * and the schedule strip must not overflow below the root.
+     */
+    @Test
+    fun compactWidgetFitsMinimumHeight() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val root = applyWidget(R.layout.widget_battery)
+        val density = context.resources.displayMetrics.density
+        val widthPx = (360 * density).toInt()
+        val heightPx = (56 * density).toInt()
+        root.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(widthPx, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(heightPx, android.view.View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, widthPx, heightPx)
+
+        val scheduleBlock: android.view.View = root.findViewById(R.id.widget_schedule_block)
+        val strip: android.view.View = root.findViewById(R.id.widget_schedule_strip)
+        val socRow = (root.findViewById<android.widget.TextView>(R.id.widget_soc).parent as android.view.View)
+        assertTrue(
+            "status row bottom ${absoluteTop(scheduleBlock, root) + scheduleBlock.height} " +
+                "below strip top ${strip.top}",
+            absoluteTop(scheduleBlock, root) + scheduleBlock.height <= strip.top + 1
+        )
+        assertTrue("top row clipped above card", absoluteTop(socRow, root) >= 0)
+        assertTrue(
+            "strip bottom ${strip.bottom} beyond root height ${root.height}",
+            strip.bottom <= root.height
+        )
     }
 
     @Test
