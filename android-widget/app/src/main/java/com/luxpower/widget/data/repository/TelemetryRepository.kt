@@ -60,6 +60,14 @@ class TelemetryRepository(
                 val password = CredentialsStore.getPassword(appContext)
                 var serial = AppStore.getSerial(appContext)
                 var cookie = CredentialsStore.getCookie(appContext)
+                val hadStoredCookie = cookie.isNotBlank()
+
+                if (cookie.isBlank() && (account.isBlank() || password.isBlank())) {
+                    // Fail fast with a clear auth error instead of a doomed login
+                    // attempt with an empty password (previously masked as a
+                    // generic network error).
+                    throw IOException("Не задано логін або пароль · введіть їх у налаштуваннях")
+                }
 
                 val raw: RawTelemetry = try {
                     fetchWithSession(remote, account, password, serial, cookie) { newCookie, newSerial ->
@@ -69,11 +77,14 @@ class TelemetryRepository(
                 } catch (e: AuthExpiredException) {
                     // Stored session is dead: drop it, login once, retry once.
                     CredentialsStore.clearCookie(appContext)
-                    val login = remote.login(account, password)
-                    CredentialsStore.setCookie(appContext, login.cookie)
-                    AppStore.saveSerialIfBlank(appContext, login.defaultSerial)
-                    if (serial.isBlank()) serial = login.defaultSerial
-                    remote.fetchLive(login.cookie, serial)
+                    loginAndFetch(remote, account, password, serial)
+                } catch (e: Exception) {
+                    // A pre-existing stored cookie may be stale even when the
+                    // server reports it as a generic error instead of UNLOGIN.
+                    // Retry once with a fresh login before surfacing the error.
+                    if (!hadStoredCookie || account.isBlank() || password.isBlank()) throw e
+                    CredentialsStore.clearCookie(appContext)
+                    loginAndFetch(remote, account, password, serial)
                 }
 
                 val snapshot = buildSnapshot(raw)
@@ -93,6 +104,18 @@ class TelemetryRepository(
                 Result.failure(UserErrorException(userError))
             }
         }
+    }
+
+    private fun loginAndFetch(
+        remote: TelemetryRemote,
+        account: String,
+        password: String,
+        serial: String
+    ): RawTelemetry {
+        val login = remote.login(account, password)
+        CredentialsStore.setCookie(appContext, login.cookie)
+        AppStore.saveSerialIfBlank(appContext, login.defaultSerial)
+        return remote.fetchLive(login.cookie, serial.ifBlank { login.defaultSerial })
     }
 
     private fun fetchWithSession(

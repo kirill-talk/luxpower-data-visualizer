@@ -21,8 +21,16 @@ object ErrorMapper {
             e is ConnectException || msg.contains("connection refused") || msg.contains("network is unreachable") || msg.contains("failed to connect") ->
                 UserError(ErrorKind.NETWORK_UNREACHABLE, "Немає мережі або сервер недоступний")
             msg.contains("unauthorized") || msg.contains("unlogin") || msg.contains("session expired") ||
-                msg.contains("incorrect username") || msg.contains("login_error") || e.javaClass.simpleName.contains("Auth") ->
+                msg.contains("incorrect username") || msg.contains("login_error") ||
+                msg.contains("помилка входу") || msg.contains("не задано пароль") ||
+                msg.contains("не задано логін") || e.javaClass.simpleName.contains("Auth") ->
                 UserError(ErrorKind.AUTH, "Сесія минула · перевірте логін і пароль")
+            msg.contains("повернув http") -> {
+                val code = msg.substringAfterLast("http ").trim().toIntOrNull()
+                if (code != null) fromHttp(code) else UserError(ErrorKind.SERVER, "Сервер недоступний")
+            }
+            e.javaClass.simpleName.contains("JSON") ->
+                UserError(ErrorKind.SERVER, "Сервер повернув неочікувану відповідь")
             else -> UserError(ErrorKind.UNKNOWN, "Помилка мережі · показано збережені дані")
         }
     }

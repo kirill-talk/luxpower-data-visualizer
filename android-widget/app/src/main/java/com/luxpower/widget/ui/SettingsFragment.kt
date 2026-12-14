@@ -261,6 +261,12 @@ class SettingsFragment : Fragment() {
         // Serial may have been auto-resolved by a previous login; reflect it back.
         editSerial.setText(AppStore.getSerial(ctx))
         editPassword.setText("")
+        // The field is cleared after save, but the hint must still say whether a
+        // password is actually stored — otherwise it looks like it was reset.
+        editPassword.hint = getString(
+            if (CredentialsStore.getPassword(ctx).isNotEmpty()) R.string.hint_password
+            else R.string.hint_password_new
+        )
 
         BatteryWidgetProvider.schedulePeriodicWork(ctx)
         return true
