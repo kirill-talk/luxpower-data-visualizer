@@ -1,21 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Luxpower АКБ</string>
-    <string name="widget_description">Заряд аккумулятора (%) и напряжение (В)</string>
+    <string name="widget_description">Заряд АКБ, прогноз и график отключений</string>
     <string name="widget_title">⚡ АКБ</string>
     <string name="widget_placeholder_soc">--%</string>
     <string name="widget_placeholder_voltage">--.- В</string>
     <string name="widget_waiting">Нажмите ⚙ для настройки</string>
-    <string name="settings_title">Настройка виджета АКБ</string>
-    <string name="settings_subtitle">Отображение заряда (SOC %) и напряжения аккумулятора</string>
-    <string name="label_api_url">API URL сервера</string>
-    <string name="hint_api_url">https://luxpower-proxy.kirill-talk.workers.dev/api</string>
-    <string name="label_account">Luxpower Аккаунт (Логин)</string>
-    <string name="hint_account">Обязательно для облачного прокси</string>
-    <string name="label_password">Luxpower Пароль</string>
-    <string name="hint_password">Введите пароль</string>
+    <string name="widget_waiting_short">Нет данных</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_subtitle">Подключение, батарея, график отключений и оформление</string>
+    <string name="label_api_url">URL сервера</string>
+    <string name="hint_api_url_proxy">https://luxpower-proxy.kirill-talk.workers.dev/api</string>
+    <string name="hint_direct_base">Необязательно · по умолчанию eu.luxpowertek.com</string>
+    <string name="label_account">Luxpower аккаунт (логин)</string>
+    <string name="hint_account">Логин от LuxpowerTek</string>
+    <string name="label_password">Luxpower пароль</string>
+    <string name="hint_password">Пароль сохранён · введите, чтобы изменить</string>
+    <string name="hint_password_new">Введите пароль</string>
     <string name="label_serial">Серийный номер инвертора (SN)</string>
-    <string name="hint_serial">Опционально (заполнится при входе)</string>
+    <string name="hint_serial">Необязательно · подтянется при входе</string>
     <string name="btn_save_refresh">Сохранить и обновить виджет</string>
+    <string name="btn_save">Сохранить</string>
+    <string name="btn_test_connection">Сохранить и проверить соединение</string>
     <string name="preview_title">Текущие данные АКБ</string>
+
+    <string name="nav_dashboard">Главная</string>
+    <string name="nav_schedule">График</string>
+    <string name="nav_settings">Настройки</string>
+
+    <string name="section_connection">Подключение инвертора</string>
+    <string name="section_battery">Батарея (расчёт прогноза)</string>
+    <string name="section_schedule">График отключений</string>
+    <string name="section_appearance">Оформление и обновление</string>
+
+    <string name="label_mode">Режим подключения</string>
+    <string name="label_capacity_kwh">Ёмкость АКБ, кВт·ч</string>
+    <string name="label_min_soc">Минимальный SOC разряда, %</string>
+    <string name="label_target_soc">Целевой SOC заряда, %</string>
+    <string name="label_schedule_source">Источник графика</string>
+    <string name="label_custom_schedule_url">Свой URL JSON (схема зеркала)</string>
+    <string name="label_schedule_group">Группа отключений (Днепр)</string>
+    <string name="btn_refresh_schedule">Обновить график сейчас</string>
+    <string name="label_theme">Тема приложения</string>
+    <string name="label_widget_theme">Тема виджета</string>
+    <string name="label_interval">Фоновое обновление телеметрии</string>
+
+    <string name="dash_grid_title">Электросеть</string>
+    <string name="dash_open_schedule">График отключений</string>
+    <string name="metric_vbat">Напряжение АКБ</string>
+    <string name="metric_power">Мощность АКБ</string>
+    <string name="metric_home_load">Нагрузка дома</string>
+    <string name="metric_grid_voltage">Напряжение сети</string>
+
+    <string name="schedule_today">Сегодня</string>
+    <string name="schedule_tomorrow">Завтра</string>
+    <string name="schedule_change_group">Сменить группу</string>
+    <string name="schedule_no_data">График ещё не загружен. Нажмите «Обновить график сейчас» в настройках.</string>
+    <string name="schedule_no_tomorrow">График на завтра ещё не опубликован.</string>
+    <string name="schedule_on">Свет есть</string>
+    <string name="schedule_off">Нет света</string>
+    <string name="schedule_maybe">Возможно отключение</string>
 </resources>

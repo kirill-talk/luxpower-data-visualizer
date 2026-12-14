@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_title"
+            android:textColor="@color/on_surface"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:text="@string/settings_subtitle"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="13sp" />
+
+        <!-- Connection -->
+        <TextView
+            style="@style/LuxSectionTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/section_connection" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_mode" />
+
+        <Spinner
+            android:id="@+id/spinner_mode"
+            style="@style/LuxField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/label_api_url"
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_api_url" />
+
+        <EditText
+            android:id="@+id/edit_api_url"
+            style="@style/LuxField"
+            android:hint="@string/hint_api_url_proxy"
+            android:inputType="textUri" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_account" />
+
+        <EditText
+            android:id="@+id/edit_account"
+            style="@style/LuxField"
+            android:hint="@string/hint_account"
+            android:inputType="textNoSuggestions" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_password" />
+
+        <EditText
+            android:id="@+id/edit_password"
+            style="@style/LuxField"
+            android:hint="@string/hint_password_new"
+            android:inputType="textPassword" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_serial" />
+
+        <EditText
+            android:id="@+id/edit_serial"
+            style="@style/LuxField"
+            android:hint="@string/hint_serial"
+            android:inputType="textCapCharacters" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_test_connection"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/btn_test_connection"
+            android:textAllCaps="false" />
+
+        <!-- Battery -->
+        <TextView
+            style="@style/LuxSectionTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/section_battery" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_capacity_kwh" />
+
+        <EditText
+            android:id="@+id/edit_capacity_kwh"
+            style="@style/LuxField"
+            android:hint="7.68"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_min_soc" />
+
+        <EditText
+            android:id="@+id/edit_min_soc"
+            style="@style/LuxField"
+            android:hint="15"
+            android:inputType="number" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_target_soc" />
+
+        <EditText
+            android:id="@+id/edit_target_soc"
+            style="@style/LuxField"
+            android:hint="100"
+            android:inputType="number" />
+
+        <!-- Schedule -->
+        <TextView
+            style="@style/LuxSectionTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/section_schedule" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_schedule_source" />
+
+        <Spinner
+            android:id="@+id/spinner_schedule_source"
+            style="@style/LuxField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/label_schedule_custom_url"
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_custom_schedule_url" />
+
+        <EditText
+            android:id="@+id/edit_schedule_custom_url"
+            style="@style/LuxField"
+            android:hint="https://…/dnipro.json"
+            android:inputType="textUri" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_schedule_group" />
+
+        <Spinner
+            android:id="@+id/spinner_schedule_group"
+            style="@style/LuxField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_refresh_schedule"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_refresh_schedule"
+            android:textAllCaps="false" />
+
+        <!-- Appearance -->
+        <TextView
+            style="@style/LuxSectionTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/section_appearance" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_theme" />
+
+        <Spinner
+            android:id="@+id/spinner_theme"
+            style="@style/LuxField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_widget_theme" />
+
+        <Spinner
+            android:id="@+id/spinner_widget_theme"
+            style="@style/LuxField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/LuxFieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_interval" />
+
+        <Spinner
+            android:id="@+id/spinner_interval"
+            style="@style/LuxField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_save_settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/btn_save"
+            android:textAllCaps="false" />
+
+        <TextView
+            android:id="@+id/text_settings_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+</ScrollView>

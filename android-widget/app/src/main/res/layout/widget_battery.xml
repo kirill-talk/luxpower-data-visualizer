@@ -3,7 +3,7 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
+    android:background="@drawable/widget_bg_dark"
     android:gravity="center_vertical"
     android:orientation="vertical"
     android:paddingStart="12dp"
@@ -11,7 +11,7 @@
     android:paddingEnd="10dp"
     android:paddingBottom="8dp">
 
-    <!-- Row 1: State icon, aligned SOC %, Volts, ETA, Refresh, Settings -->
+    <!-- Row 1: State icon, SOC %, Volts, ETA, Refresh, Settings -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -47,7 +47,7 @@
             android:gravity="center"
             android:maxLines="1"
             android:text="@string/widget_placeholder_voltage"
-            android:textColor="#E2E8F0"
+            android:textColor="#F8FAFC"
             android:textSize="17sp"
             android:textStyle="bold" />
 
@@ -116,7 +116,26 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:maxLines="1"
-            android:text="@string/widget_waiting"
+            android:text="@string/widget_waiting_short"
+            android:textColor="#94A3B8"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- Row 3: outage info (tap -> Schedule tab) -->
+    <LinearLayout
+        android:id="@+id/widget_schedule_block"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_outage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text=""
             android:textColor="#94A3B8"
             android:textSize="11sp" />
     </LinearLayout>

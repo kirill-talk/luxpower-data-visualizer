@@ -24,20 +24,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Gradle 8.7
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
       - name: Cache Android Debug Keystore
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-v1
 
-      - name: Build Debug APK
+      - name: Unit tests and Build Debug APK
         working-directory: ./android-widget
-        run: gradle assembleDebug --no-daemon
+        run: ./gradlew testDebugUnitTest assembleDebug --no-daemon
 
       - name: Copy APK
         run: cp android-widget/app/build/outputs/apk/debug/app-debug.apk android-widget/luxpower-battery-widget.apk
