@@ -1,36 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- VoltFlow UA (Stitch design system) — light ("daylight") tokens -->
 <resources>
-    <color name="brand_emerald">#10B981</color>
-    <color name="brand_emerald_dark">#047857</color>
+    <color name="brand_emerald">#22C55E</color>
+    <color name="brand_emerald_dark">#00883C</color>
+    <color name="volt_amber">#F59E0B</color>
+    <color name="volt_coral">#EF4444</color>
 
-    <!-- Day theme -->
-    <color name="colorPrimary">#047857</color>
+    <color name="colorPrimary">#00883C</color>
     <color name="colorOnPrimary">#FFFFFF</color>
-    <color name="colorSecondary">#D97706</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="surface_variant">#F1F5F9</color>
-    <color name="on_surface">#0F172A</color>
-    <color name="on_surface_variant">#475569</color>
-    <color name="card_bg">#F8FAFC</color>
-    <color name="outline">#CBD5E1</color>
-    <color name="alarm_bg">#FEF3C7</color>
-    <color name="alarm_text">#92400E</color>
+    <color name="colorSecondary">#A56800</color>
+    <color name="colorOnSecondary">#FFFFFF</color>
+
+    <color name="surface">#F5F7FA</color>
+    <color name="surface_container">#FFFFFF</color>
+    <color name="surface_container_high">#EEF1F8</color>
+    <color name="surface_variant">#EEF1F8</color>
+    <color name="on_surface">#181C21</color>
+    <color name="on_surface_variant">#5B5F65</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="outline">#E0E2EA</color>
+
+    <color name="primary">#00883C</color>
+    <color name="primary_container">#C5FFC9</color>
+    <color name="on_primary_container">#002109</color>
+    <color name="secondary_container">#FFEEDE</color>
+    <color name="on_secondary_container">#2A1700</color>
+    <color name="error">#B91A24</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="error_container">#FFEDEB</color>
+    <color name="on_error_container">#410004</color>
+    <color name="primary_container_soft">#99C5FFC9</color>
+
+    <color name="alarm_bg">#FFEDEB</color>
+    <color name="alarm_text">#410004</color>
 
     <!-- Widget palettes (explicit day/night variants for manual override) -->
     <color name="widget_bg_day">#FFFFFF</color>
-    <color name="widget_text_primary_day">#0F172A</color>
-    <color name="widget_text_secondary_day">#64748B</color>
+    <color name="widget_text_primary_day">#181C21</color>
+    <color name="widget_text_secondary_day">#5B5F65</color>
+    <color name="widget_track_day">#EEF1F8</color>
     <color name="widget_text_primary_night">#F8FAFC</color>
     <color name="widget_text_secondary_night">#94A3B8</color>
-    <color name="widget_bg_night">#0F172A</color>
+    <color name="widget_bg_night">#141A22</color>
+    <color name="widget_track_night">#1C2430</color>
+    <color name="widget_badge_text_day">#410004</color>
+    <color name="widget_badge_text_night">#FFDAD7</color>
 
-    <color name="schedule_on">#10B981</color>
-    <color name="schedule_off">#F43F5E</color>
+    <!-- Schedule semantics: emerald = power on, coral = outage, amber = possible -->
+    <color name="schedule_on">#22C55E</color>
+    <color name="schedule_off">#EF4444</color>
     <color name="schedule_maybe">#F59E0B</color>
 
-    <color name="soc_good">#059669</color>
-    <color name="soc_warn">#D97706</color>
-    <color name="soc_bad">#E11D48</color>
-    <color name="power_charge">#059669</color>
-    <color name="power_discharge">#D97706</color>
+    <color name="soc_good">#00883C</color>
+    <color name="soc_warn">#A56800</color>
+    <color name="soc_bad">#B91A24</color>
+    <color name="power_charge">#00883C</color>
+    <color name="power_discharge">#A56800</color>
 </resources>

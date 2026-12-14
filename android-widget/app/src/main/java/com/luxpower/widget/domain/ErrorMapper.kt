@@ -15,21 +15,21 @@ object ErrorMapper {
         val msg = (e.message ?: "").lowercase()
         return when {
             e is UnknownHostException || msg.contains("unable to resolve host") || msg.contains("no address associated") ->
-                UserError(ErrorKind.NETWORK_DNS, "Нет соединения с сервером")
+                UserError(ErrorKind.NETWORK_DNS, "Немає з’єднання із сервером")
             e is SocketTimeoutException || msg.contains("timed out") || msg.contains("timeout") ->
-                UserError(ErrorKind.NETWORK_TIMEOUT, "Сервер не ответил вовремя")
+                UserError(ErrorKind.NETWORK_TIMEOUT, "Сервер не відповів вчасно")
             e is ConnectException || msg.contains("connection refused") || msg.contains("network is unreachable") || msg.contains("failed to connect") ->
-                UserError(ErrorKind.NETWORK_UNREACHABLE, "Нет сети или сервер недоступен")
+                UserError(ErrorKind.NETWORK_UNREACHABLE, "Немає мережі або сервер недоступний")
             msg.contains("unauthorized") || msg.contains("unlogin") || msg.contains("session expired") ||
                 msg.contains("incorrect username") || msg.contains("login_error") || e.javaClass.simpleName.contains("Auth") ->
-                UserError(ErrorKind.AUTH, "Сессия истекла · проверьте логин и пароль")
-            else -> UserError(ErrorKind.UNKNOWN, "Ошибка сети · показаны сохранённые данные")
+                UserError(ErrorKind.AUTH, "Сесія минула · перевірте логін і пароль")
+            else -> UserError(ErrorKind.UNKNOWN, "Помилка мережі · показано збережені дані")
         }
     }
 
     fun fromHttp(code: Int): UserError = when (code) {
-        401, 403 -> UserError(ErrorKind.AUTH, "Сессия истекла · проверьте логин и пароль")
-        in 400..499 -> UserError(ErrorKind.SERVER, "Сервер отклонил запрос ($code)")
-        else -> UserError(ErrorKind.SERVER, "Сервер недоступен ($code)")
+        401, 403 -> UserError(ErrorKind.AUTH, "Сесія минула · перевірте логін і пароль")
+        in 400..499 -> UserError(ErrorKind.SERVER, "Сервер відхилив запит ($code)")
+        else -> UserError(ErrorKind.SERVER, "Сервер недоступний ($code)")
     }
 }

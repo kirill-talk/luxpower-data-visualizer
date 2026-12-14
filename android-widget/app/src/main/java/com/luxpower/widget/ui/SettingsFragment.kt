@@ -30,7 +30,7 @@ class SettingsFragment : Fragment() {
 
     private lateinit var spinnerMode: Spinner
     private lateinit var editApiUrl: EditText
-    private lateinit var labelApiUrl: TextView
+    private lateinit var labelApiUrl: View
     private lateinit var editAccount: EditText
     private lateinit var editPassword: EditText
     private lateinit var editSerial: EditText
@@ -39,12 +39,14 @@ class SettingsFragment : Fragment() {
     private lateinit var editTargetSoc: EditText
     private lateinit var spinnerScheduleSource: Spinner
     private lateinit var editScheduleCustomUrl: EditText
-    private lateinit var labelScheduleCustomUrl: TextView
+    private lateinit var labelScheduleCustomUrl: View
     private lateinit var spinnerScheduleGroup: Spinner
     private lateinit var spinnerTheme: Spinner
     private lateinit var spinnerWidgetTheme: Spinner
     private lateinit var spinnerInterval: Spinner
     private lateinit var statusText: TextView
+    private lateinit var latencyBadge: TextView
+    private lateinit var scheduleUpdatedText: TextView
 
     private var groupValues: List<String> = emptyList()
     private var loadingFields = false
@@ -83,16 +85,18 @@ class SettingsFragment : Fragment() {
         spinnerWidgetTheme = view.findViewById(R.id.spinner_widget_theme)
         spinnerInterval = view.findViewById(R.id.spinner_interval)
         statusText = view.findViewById(R.id.text_settings_status)
+        latencyBadge = view.findViewById(R.id.text_connection_latency)
+        scheduleUpdatedText = view.findViewById(R.id.text_schedule_updated)
 
         spinnerMode.adapter = spinnerAdapter(
-            listOf("Прямой · eu.luxpowertek.com", "Прокси · Cloudflare / свой сервер")
+            listOf("Прямий · eu.luxpowertek.com", "Проксі · Cloudflare / свій сервер")
         )
         spinnerScheduleSource.adapter = spinnerAdapter(
-            listOf("Авто: YASNO → зеркало", "Только зеркало", "Свой URL JSON")
+            listOf("Авто: YASNO → дзеркало", "Тільки дзеркало", "Свій URL JSON")
         )
-        spinnerTheme.adapter = spinnerAdapter(listOf("Системная", "Светлая", "Тёмная"))
-        spinnerWidgetTheme.adapter = spinnerAdapter(listOf("Системная", "Светлая", "Тёмная"))
-        spinnerInterval.adapter = spinnerAdapter(listOf("15 минут", "30 минут", "60 минут"))
+        spinnerTheme.adapter = spinnerAdapter(listOf("Системна", "Світла", "Темна"))
+        spinnerWidgetTheme.adapter = spinnerAdapter(listOf("Системна", "Світла", "Темна"))
+        spinnerInterval.adapter = spinnerAdapter(listOf("15 хвилин", "30 хвилин", "60 хвилин"))
 
         spinnerMode.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, v: View?, pos: Int, id: Long) {
@@ -162,6 +166,7 @@ class SettingsFragment : Fragment() {
         val cached = AppStore.getScheduleCacheJson(ctx)?.let { ScheduleParsers.parseNormalized(it) }
         val selectedGroup = AppStore.getScheduleGroup(ctx).ifBlank { cached?.group.orEmpty() }
         populateGroupSpinner(cached?.groups.orEmpty(), selectedGroup)
+        updateScheduleUpdatedLabel()
 
         spinnerTheme.setSelection(themeIndex(AppStore.getThemeMode(ctx)))
         spinnerWidgetTheme.setSelection(themeIndex(AppStore.getWidgetThemeMode(ctx)))
@@ -192,7 +197,7 @@ class SettingsFragment : Fragment() {
 
     private fun populateGroupSpinner(groups: List<String>, selected: String) {
         groupValues = groups
-        val labels = if (groups.isEmpty()) listOf("— сначала обновите график —") else groups
+        val labels = if (groups.isEmpty()) listOf("— спочатку оновіть графік —") else groups
         spinnerScheduleGroup.adapter = spinnerAdapter(labels)
         val index = groups.indexOf(selected)
         spinnerScheduleGroup.setSelection(if (index >= 0) index else 0)
@@ -232,7 +237,7 @@ class SettingsFragment : Fragment() {
         val ctx = requireContext()
         val capacityKwh = editCapacityKwh.text.toString().trim().replace(',', '.').toDoubleOrNull()
         if (capacityKwh == null || capacityKwh <= 0) {
-            statusText.text = "Укажите корректную ёмкость АКБ в кВт·ч"
+            statusText.text = "Вкажіть коректну ємність АКБ у кВт·год"
             return false
         }
 
@@ -277,9 +282,12 @@ class SettingsFragment : Fragment() {
 
     private fun saveAndRefresh(finishConfigure: Boolean) {
         if (!saveForm()) return
-        statusText.text = "Подключение и обновление…"
+        statusText.text = "Підключення та оновлення…"
+        latencyBadge.visibility = View.GONE
+        val startedNs = System.nanoTime()
         lifecycleScope.launch {
             val result = AppContainer.telemetryRepository.refreshTelemetry()
+            val elapsedMs = (System.nanoTime() - startedNs) / 1_000_000
             AppContainer.scheduleRepository.refreshSchedule(force = true)
             if (!isAdded) return@launch
             val resolvedSerial = AppStore.getSerial(requireContext())
@@ -290,15 +298,18 @@ class SettingsFragment : Fragment() {
                 AppContainer.scheduleRepository.cached()?.groups.orEmpty(),
                 selectedGroup()
             )
+            updateScheduleUpdatedLabel()
             if (result.isSuccess) {
                 val soc = AppContainer.telemetryRepository.state.value.snapshot?.soc
-                statusText.text = if (soc != null) "Сохранено · SOC $soc%" else "Сохранено"
+                statusText.text = if (soc != null) "Збережено · SOC $soc%" else "Збережено"
+                latencyBadge.visibility = View.VISIBLE
+                latencyBadge.text = "$elapsedMs мс"
                 if (finishConfigure && configureMode) {
                     (activity as? WidgetConfigureActivity)?.finishConfigureSuccess()
                 }
             } else {
                 val error = AppContainer.telemetryRepository.state.value.errorMessage
-                statusText.text = error?.let { "Ошибка: $it" } ?: "Не удалось обновить данные"
+                statusText.text = error?.let { "Помилка: $it" } ?: "Не вдалося оновити дані"
             }
             BatteryWidgetProvider.updateAllWidgets(requireContext())
         }
@@ -306,7 +317,7 @@ class SettingsFragment : Fragment() {
 
     private fun refreshScheduleAndRepopulateGroups() {
         if (!saveForm()) return
-        statusText.text = "Обновление графика…"
+        statusText.text = "Оновлення графіка…"
         lifecycleScope.launch {
             val result = AppContainer.scheduleRepository.refreshSchedule(force = true)
             if (!isAdded) return@launch
@@ -314,12 +325,23 @@ class SettingsFragment : Fragment() {
                 AppContainer.scheduleRepository.cached()?.groups.orEmpty(),
                 selectedGroup()
             )
+            updateScheduleUpdatedLabel()
             statusText.text = if (result.isSuccess) {
-                "График обновлён · группа ${selectedGroup()}"
+                "Графік оновлено · група ${selectedGroup()}"
             } else {
-                "График не обновлён · показаны сохранённые данные"
+                "Графік не оновлено · показано збережені дані"
             }
             BatteryWidgetProvider.updateAllWidgets(requireContext())
+        }
+    }
+
+    private fun updateScheduleUpdatedLabel() {
+        val fetchedAt = AppContainer.scheduleRepository.cached()?.fetchedAtEpochMs ?: 0L
+        scheduleUpdatedText.text = if (fetchedAt > 0L) {
+            val time = java.text.SimpleDateFormat("HH:mm", Locale.getDefault()).format(fetchedAt)
+            "Оновлено о $time"
+        } else {
+            ""
         }
     }
 

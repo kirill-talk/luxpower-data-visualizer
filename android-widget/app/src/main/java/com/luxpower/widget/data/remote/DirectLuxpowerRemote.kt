@@ -47,7 +47,7 @@ class DirectLuxpowerRemote(
                 .joinToString("; ")
             val redirectOk = response.code == 302 || (location.isNotBlank() && !location.contains("login"))
             if (cookie.isBlank() || (!redirectOk && response.code !in 200..299)) {
-                throw IOException("Ошибка входа. Проверьте логин и пароль")
+                throw IOException("Помилка входу. Перевірте логін і пароль")
             }
         }
 
@@ -93,7 +93,7 @@ class DirectLuxpowerRemote(
     }
 
     override fun fetchLive(cookie: String, serial: String): RawTelemetry {
-        if (serial.isBlank()) throw IOException("Не задан серийный номер инвертора")
+        if (serial.isBlank()) throw IOException("Не задано серійний номер інвертора")
         val bodyForm = FormBody.Builder().add("serialNum", serial).build()
         val request = Request.Builder()
             .url("$baseUrl/WManage/api/inverter/getInverterRuntime")
@@ -106,7 +106,7 @@ class DirectLuxpowerRemote(
         client.newCall(request).execute().use { response ->
             val body = response.body?.string().orEmpty()
             if (response.code == 401 || TelemetryParser.isUnloginBody(body)) throw AuthExpiredException()
-            if (!response.isSuccessful) throw IOException("Luxpower вернул HTTP ${response.code}")
+            if (!response.isSuccessful) throw IOException("Luxpower повернув HTTP ${response.code}")
             return TelemetryParser.fromJson(JSONObject(body))
         }
     }

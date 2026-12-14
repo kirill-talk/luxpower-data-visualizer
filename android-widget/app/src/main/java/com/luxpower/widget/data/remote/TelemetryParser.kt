@@ -16,7 +16,7 @@ object TelemetryParser {
         if (json.has("success") && !json.optBoolean("success", true)) {
             val msg = json.optString("msg", "")
             if (msg == "UNLOGIN_ERROR") throw AuthExpiredException()
-            throw IOException(json.optString("error").ifBlank { msg.ifBlank { "Нет данных от инвертора" } })
+            throw IOException(json.optString("error").ifBlank { msg.ifBlank { "Немає даних від інвертора" } })
         }
 
         val socRaw = when (val v = json.opt("soc")) {
@@ -24,7 +24,7 @@ object TelemetryParser {
             is String -> v.replace("%", "").trim().toDoubleOrNull()?.toInt() ?: -1
             else -> -1
         }
-        if (socRaw < 0) throw IOException("Нет значения SOC в ответе")
+        if (socRaw < 0) throw IOException("Немає значення SOC у відповіді")
         val soc = socRaw.coerceIn(0, 100)
 
         val vBatRaw = number(json, "vBat")

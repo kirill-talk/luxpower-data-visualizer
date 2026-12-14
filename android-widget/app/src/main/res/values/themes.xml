@@ -1,49 +1,91 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- VoltFlow UA type scale: Wix Madefor Display headlines / Commissioner body / Source Code Pro timestamps.
+     Sizes mirror the Stitch display-lg-mobile (32), headline-md (22), title-md (16),
+     body-md (14), label-lg (13) and label-sm (12) tokens. -->
 <resources>
     <style name="Theme.Luxpower" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorOnPrimary">@color/colorOnPrimary</item>
         <item name="colorSecondary">@color/colorSecondary</item>
+        <item name="colorOnSecondary">@color/colorOnSecondary</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorSurfaceVariant">@color/surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
+        <item name="colorPrimaryContainer">@color/primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/on_secondary_container</item>
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/on_error</item>
+        <item name="colorErrorContainer">@color/error_container</item>
+        <item name="colorOnErrorContainer">@color/on_error_container</item>
+        <item name="colorOutline">@color/outline</item>
         <item name="android:windowBackground">@color/surface</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="fontFamily">@font/commissioner</item>
+    </style>
+
+    <style name="LuxHeadline">
+        <item name="android:fontFamily">@font/wix_madefor_display</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
+    <style name="LuxDisplay">
+        <item name="android:fontFamily">@font/wix_madefor_display</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="LuxFieldLabel">
-        <item name="android:textColor">@color/on_surface_variant</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textSize">14sp</item>
     </style>
 
     <style name="LuxField">
-        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">6dp</item>
-        <item name="android:layout_marginBottom">14dp</item>
-        <item name="android:background">@drawable/bg_card</item>
-        <item name="android:padding">12dp</item>
-        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@null</item>
+        <item name="android:gravity">end|center_vertical</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
         <item name="android:textColorHint">@color/on_surface_variant</item>
         <item name="android:textSize">14sp</item>
         <item name="android:singleLine">true</item>
+        <item name="android:minWidth">110dp</item>
+    </style>
+
+    <style name="LuxFieldSpinner">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@null</item>
+        <item name="android:gravity">end|center_vertical</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
     </style>
 
     <style name="LuxSectionTitle">
-        <item name="android:textColor">@color/on_surface</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
+        <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:layout_marginTop">20dp</item>
-        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:letterSpacing">0.05</item>
     </style>
 
     <style name="LuxMetricLabel">
         <item name="android:textColor">@color/on_surface_variant</item>
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">12sp</item>
     </style>
 
     <style name="LuxMetricValue">
-        <item name="android:textColor">@color/on_surface</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/wix_madefor_display</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:layout_marginTop">6dp</item>
     </style>
 </resources>

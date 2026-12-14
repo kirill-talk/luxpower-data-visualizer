@@ -37,14 +37,14 @@ class ProxyTelemetryRemote(
             val json = try {
                 JSONObject(body)
             } catch (_: Exception) {
-                throw IOException("Некорректный ответ сервера входа")
+                throw IOException("Некоректна відповідь сервера входу")
             }
             val cookie = json.optString("cookie", "")
             val defaultSerial = json.optString("defaultSerial", "").let { if (it == "null") "" else it }
             if (response.isSuccessful && json.optBoolean("success", false) && cookie.isNotBlank()) {
                 return LoginResult(cookie = cookie, defaultSerial = defaultSerial)
             }
-            throw IOException(json.optString("error").ifBlank { "Ошибка входа (${response.code})" })
+            throw IOException(json.optString("error").ifBlank { "Помилка входу (${response.code})" })
         }
     }
 

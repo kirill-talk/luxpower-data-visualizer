@@ -66,6 +66,6 @@ object ScheduleLogic {
 
     fun formatNextOn(next: NextOn): String {
         val time = formatMinute(next.minuteOfDay)
-        return if (next.dayOffset == 0) "~$time" else "завтра ~$time"
+        return if (next.dayOffset == 0) "~$time" else "завтра ~$time" // укр. «завтра»
     }
 }

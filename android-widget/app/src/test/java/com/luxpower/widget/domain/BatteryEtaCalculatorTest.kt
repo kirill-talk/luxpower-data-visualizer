@@ -36,13 +36,15 @@ class BatteryEtaCalculatorTest {
     @Test
     fun dischargeAtMinSocIsZero() {
         assertEquals(0L, BatteryEtaCalculator.etaSeconds(10, BatteryState.DISCHARGING, 1000.0, config))
-        assertEquals("Разряжен", BatteryEtaCalculator.etaText(10, BatteryState.DISCHARGING, 0L, config))
+        assertEquals("Розряджена", BatteryEtaCalculator.etaText(10, BatteryState.DISCHARGING, 0L, config))
     }
 
     @Test
     fun formatDurationCompact() {
-        assertEquals("~2ч 05м", BatteryEtaCalculator.formatDurationCompact(7500L))
-        assertEquals("~45м", BatteryEtaCalculator.formatDurationCompact(2700L))
-        assertEquals("~0м", BatteryEtaCalculator.formatDurationCompact(0L))
+        assertEquals("~2г 05хв", BatteryEtaCalculator.formatDurationCompact(7500L))
+        assertEquals("~45хв", BatteryEtaCalculator.formatDurationCompact(2700L))
+        assertEquals("~0хв", BatteryEtaCalculator.formatDurationCompact(0L))
+        assertEquals("1г 15хв", BatteryEtaCalculator.formatDurationShort(75))
+        assertEquals("45хв", BatteryEtaCalculator.formatDurationShort(45))
     }
 }

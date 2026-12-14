@@ -108,7 +108,7 @@ class ScheduleRepository(private val appContext: Context) {
             ScheduleSourceMode.CUSTOM_URL -> listOf(
                 {
                     val url = AppStore.getScheduleCustomUrl(appContext).trim()
-                    if (url.isBlank()) throw IOException("Не задан URL источника графика")
+                    if (url.isBlank()) throw IOException("Не задано URL джерела графіка")
                     fetchMirror(url, group, now, "custom")
                 }
             )
@@ -121,7 +121,7 @@ class ScheduleRepository(private val appContext: Context) {
                 lastError = e
             }
         }
-        throw lastError ?: IOException("Нет доступного источника графика")
+        throw lastError ?: IOException("Немає доступного джерела графіка")
     }
 
     private fun fetchYasno(group: String, now: Long): ScheduleSnapshot {
@@ -154,12 +154,12 @@ class ScheduleRepository(private val appContext: Context) {
         client.newCall(builder.build()).execute().use { response ->
             if (response.code == 304) {
                 val cachedBody = AppStore.getScheduleBody(appContext, url)
-                    ?: throw IOException("Сервер вернул 304 без кэша")
+                    ?: throw IOException("Сервер повернув 304 без кешу")
                 return cachedBody to etag
             }
             val body = response.body?.string().orEmpty()
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-            if (body.isBlank()) throw IOException("Пустой ответ источника графика")
+            if (body.isBlank()) throw IOException("Порожня відповідь джерела графіка")
             return body to response.header("ETag")
         }
     }

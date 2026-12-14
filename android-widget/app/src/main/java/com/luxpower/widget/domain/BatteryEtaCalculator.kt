@@ -41,16 +41,16 @@ object BatteryEtaCalculator {
     fun etaText(soc: Int, state: BatteryState, etaSeconds: Long?, config: BatteryConfig): String {
         return when (state) {
             BatteryState.CHARGING -> when {
-                soc >= config.targetSoc -> "Полный"
+                soc >= config.targetSoc -> "Повна"
                 etaSeconds != null -> formatDurationCompact(etaSeconds)
-                else -> "Заряд"
+                else -> "Зарядка"
             }
             BatteryState.DISCHARGING -> when {
-                soc - config.minSoc <= 0 -> "Разряжен"
+                soc - config.minSoc <= 0 -> "Розряджена"
                 etaSeconds != null -> formatDurationCompact(etaSeconds)
-                else -> "Разряд"
+                else -> "Розрядка"
             }
-            BatteryState.IDLE -> if (soc >= 99) "Полный" else "Ожидание"
+            BatteryState.IDLE -> if (soc >= 99) "Повна" else "Очікування"
         }
     }
 
@@ -80,14 +80,22 @@ object BatteryEtaCalculator {
     }
 
     fun formatDurationCompact(seconds: Long): String {
-        if (seconds <= 0L) return "~0м"
+        if (seconds <= 0L) return "~0хв"
         val totalMinutes = max(1L, (seconds + 30L) / 60L)
         val hours = totalMinutes / 60L
         val minutes = totalMinutes % 60L
         return if (hours > 0L) {
-            "~${hours}ч ${minutes.toString().padStart(2, '0')}м"
+            "~${hours}г ${minutes.toString().padStart(2, '0')}хв"
         } else {
-            "~${minutes}м"
+            "~${minutes}хв"
         }
+    }
+
+    /** Ukrainian countdown without the ~ prefix, e.g. "1г 15хв" / "45хв" (VoltFlow UA style). */
+    fun formatDurationShort(totalMinutes: Int): String {
+        val m = max(0, totalMinutes)
+        val hours = m / 60
+        val minutes = m % 60
+        return if (hours > 0) "${hours}г ${minutes.toString().padStart(2, '0')}хв" else "${minutes}хв"
     }
 }

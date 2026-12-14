@@ -13,7 +13,7 @@ class ErrorMapperTest {
     fun dnsErrorsAreMappedWithoutRawText() {
         val e = ErrorMapper.fromThrowable(UnknownHostException("Unable to resolve host \"eu.luxpowertek.com\""))
         assertEquals(ErrorKind.NETWORK_DNS, e.kind)
-        assertEquals("Нет соединения с сервером", e.message)
+        assertEquals("Немає з’єднання із сервером", e.message)
         assertFalse(e.message.contains("luxpowertek"))
     }
 

@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- VoltFlow UA hero/primary card: tonal surface, 24dp corners, no harsh stroke -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/card_bg" />
-    <corners android:radius="16dp" />
-
-    <stroke
-        android:width="1dp"
-        android:color="@color/outline" />
+    <corners android:radius="24dp" />
 </shape>

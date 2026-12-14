@@ -1,20 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- VoltFlow UA (Stitch design system) — dark ("obsidian") tokens -->
 <resources>
-    <color name="colorPrimary">#34D399</color>
-    <color name="colorOnPrimary">#052E22</color>
-    <color name="colorSecondary">#FBBF24</color>
-    <color name="surface">#0F172A</color>
-    <color name="surface_variant">#1E293B</color>
+    <color name="colorPrimary">#22C55E</color>
+    <color name="colorOnPrimary">#002109</color>
+    <color name="colorSecondary">#F59E0B</color>
+    <color name="colorOnSecondary">#2A1700</color>
+
+    <color name="surface">#0B0F14</color>
+    <color name="surface_container">#141A22</color>
+    <color name="surface_container_high">#1C2430</color>
+    <color name="surface_variant">#1C2430</color>
     <color name="on_surface">#F8FAFC</color>
     <color name="on_surface_variant">#94A3B8</color>
-    <color name="card_bg">#111827</color>
-    <color name="outline">#334155</color>
-    <color name="alarm_bg">#451A03</color>
-    <color name="alarm_text">#FCD34D</color>
+    <color name="card_bg">#141A22</color>
+    <color name="outline">#27313F</color>
 
-    <color name="soc_good">#34D399</color>
-    <color name="soc_warn">#FBBF24</color>
-    <color name="soc_bad">#FB7185</color>
-    <color name="power_charge">#34D399</color>
-    <color name="power_discharge">#FBBF24</color>
+    <color name="primary">#22C55E</color>
+    <color name="primary_container">#003915</color>
+    <color name="on_primary_container">#6BFF8F</color>
+    <color name="secondary_container">#472A00</color>
+    <color name="on_secondary_container">#FFDDB8</color>
+    <color name="error">#EF4444</color>
+    <color name="on_error">#180202</color>
+    <color name="error_container">#410004</color>
+    <color name="on_error_container">#FFDAD7</color>
+    <color name="primary_container_soft">#80003915</color>
+
+    <color name="alarm_bg">#410004</color>
+    <color name="alarm_text">#FFDAD7</color>
+
+    <color name="soc_good">#22C55E</color>
+    <color name="soc_warn">#F59E0B</color>
+    <color name="soc_bad">#EF4444</color>
+    <color name="power_charge">#22C55E</color>
+    <color name="power_discharge">#F59E0B</color>
 </resources>

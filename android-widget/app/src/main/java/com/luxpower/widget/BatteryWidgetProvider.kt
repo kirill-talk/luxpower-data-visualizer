@@ -7,6 +7,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
 import android.os.Bundle
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -20,8 +25,10 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.luxpower.widget.data.local.AppStore
 import com.luxpower.widget.data.remote.ScheduleParsers
+import com.luxpower.widget.domain.BatteryEtaCalculator
 import com.luxpower.widget.domain.BatteryState
 import com.luxpower.widget.domain.ScheduleLogic
+import com.luxpower.widget.domain.ScheduleSnapshot
 import com.luxpower.widget.domain.SlotStatus
 import com.luxpower.widget.domain.ThemeMode
 import com.luxpower.widget.ui.MainActivity
@@ -148,7 +155,10 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         private data class WidgetPalette(
             val bgRes: Int,
             val textPrimary: Int,
-            val textSecondary: Int
+            val textSecondary: Int,
+            val trackColor: Int,
+            val badgeErrorBgRes: Int,
+            val badgeErrorText: Int
         )
 
         private fun palette(context: Context): WidgetPalette {
@@ -164,13 +174,19 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 WidgetPalette(
                     bgRes = R.drawable.widget_bg_dark,
                     textPrimary = ContextCompat.getColor(context, R.color.widget_text_primary_night),
-                    textSecondary = ContextCompat.getColor(context, R.color.widget_text_secondary_night)
+                    textSecondary = ContextCompat.getColor(context, R.color.widget_text_secondary_night),
+                    trackColor = ContextCompat.getColor(context, R.color.widget_track_night),
+                    badgeErrorBgRes = R.drawable.widget_badge_error_dark,
+                    badgeErrorText = ContextCompat.getColor(context, R.color.widget_badge_text_night)
                 )
             } else {
                 WidgetPalette(
                     bgRes = R.drawable.widget_bg_light,
                     textPrimary = ContextCompat.getColor(context, R.color.widget_text_primary_day),
-                    textSecondary = ContextCompat.getColor(context, R.color.widget_text_secondary_day)
+                    textSecondary = ContextCompat.getColor(context, R.color.widget_text_secondary_day),
+                    trackColor = ContextCompat.getColor(context, R.color.widget_track_day),
+                    badgeErrorBgRes = R.drawable.widget_badge_error_light,
+                    badgeErrorText = ContextCompat.getColor(context, R.color.widget_badge_text_day)
                 )
             }
         }
@@ -191,13 +207,14 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             BatteryState.IDLE -> R.drawable.ic_state_idle
         }
 
-        private fun stateColor(context: Context, state: BatteryState, palette: WidgetPalette): Int {
-            val res = when (state) {
-                BatteryState.CHARGING -> R.color.power_charge
-                BatteryState.DISCHARGING -> R.color.power_discharge
-                BatteryState.IDLE -> null
+        private fun widgetStateIconRes(state: BatteryState, soc: Int, targetSoc: Int): Int = when (state) {
+            BatteryState.CHARGING -> R.drawable.ic_state_charging
+            BatteryState.DISCHARGING -> R.drawable.ic_state_discharging
+            BatteryState.IDLE -> if (soc >= targetSoc && soc >= 0) {
+                R.drawable.ic_state_check
+            } else {
+                R.drawable.ic_state_idle
             }
-            return if (res != null) ContextCompat.getColor(context, res) else palette.textSecondary
         }
 
         private fun formatTime(epochMs: Long): String {
@@ -225,6 +242,83 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             )
         }
 
+        /**
+         * Full-bleed bottom schedule strip (VoltFlow UA): today's segments at 85%
+         * opacity with the current segment solid, hairline gaps, a glowing
+         * now-marker; emergency = coral→amber gradient; stale data = dimmed.
+         */
+        private fun createScheduleStripBitmap(
+            context: Context,
+            schedule: ScheduleSnapshot?,
+            nowMinute: Int,
+            emergency: Boolean,
+            dimmed: Boolean,
+            palette: WidgetPalette
+        ): Bitmap {
+            val widthPx = 720
+            val heightPx = 18
+            val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            paint.color = palette.trackColor
+            canvas.drawRect(0f, 0f, widthPx.toFloat(), heightPx.toFloat(), paint)
+
+            val coral = ContextCompat.getColor(context, R.color.schedule_off)
+            val amber = ContextCompat.getColor(context, R.color.schedule_maybe)
+            val emerald = ContextCompat.getColor(context, R.color.schedule_on)
+
+            if (emergency) {
+                paint.shader = LinearGradient(
+                    0f, 0f, widthPx.toFloat(), 0f,
+                    intArrayOf(coral, amber, coral), null, Shader.TileMode.CLAMP
+                )
+                canvas.drawRect(0f, 0f, widthPx.toFloat(), heightPx.toFloat(), paint)
+                paint.shader = null
+                return bitmap
+            }
+
+            if (schedule != null) {
+                val pxPerMinute = widthPx / 1440f
+                for (slot in schedule.today) {
+                    val color = when (slot.status) {
+                        SlotStatus.ON -> emerald
+                        SlotStatus.OFF -> coral
+                        SlotStatus.MAYBE -> amber
+                    }
+                    val isCurrent = nowMinute in slot.startMin until slot.endMin
+                    paint.color = color
+                    paint.alpha = when {
+                        dimmed -> 76
+                        isCurrent -> 255
+                        else -> 217
+                    }
+                    val left = slot.startMin * pxPerMinute
+                    val right = slot.endMin.coerceAtMost(1440) * pxPerMinute
+                    if (right > left) {
+                        canvas.drawRect(left, 0f, right, heightPx.toFloat(), paint)
+                    }
+                }
+                // Hairline gaps over the track colour.
+                paint.alpha = 255
+                paint.color = palette.trackColor
+                for (slot in schedule.today) {
+                    val edge = slot.endMin * pxPerMinute
+                    if (edge > 1f && edge < widthPx - 1f) {
+                        canvas.drawRect(edge - 1f, 0f, edge + 1f, heightPx.toFloat(), paint)
+                    }
+                }
+                if (!dimmed) {
+                    paint.color = palette.textPrimary
+                    paint.strokeWidth = 3f
+                    paint.setShadowLayer(5f, 0f, 0f, palette.textPrimary)
+                    val x = nowMinute * pxPerMinute
+                    canvas.drawLine(x, 0f, x, heightPx.toFloat(), paint)
+                    paint.setShadowLayer(0f, 0f, 0f, 0)
+                }
+            }
+            return bitmap
+        }
+
         private fun updateWidgets(
             context: Context,
             appWidgetManager: AppWidgetManager,
@@ -238,65 +332,161 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             val fetchedAt = AppStore.getFetchedAtEpochMs(context)
             val gridOnline = AppStore.getLastGridOnline(context)
             val state = AppStore.getLastState(context)
-            val etaText = AppStore.getLastEtaText(context)
+            val etaSeconds = AppStore.getLastEtaSeconds(context)
             val lastError = AppStore.getLastError(context)
             val outageState = AppStore.getOutageState(context)
+            val config = AppStore.getBatteryConfig(context)
             val schedule = AppStore.getScheduleCacheJson(context)
                 ?.let { ScheduleParsers.parseNormalized(it) }
 
             val socText = if (soc >= 0) "$soc%" else context.getString(R.string.widget_placeholder_soc)
-            val voltageText = voltage?.let { String.format(Locale.US, "%.1f В", it) }
-                ?: context.getString(R.string.widget_placeholder_voltage)
-            val etaDisplay = if (soc >= 0) etaText else ""
+            val stale = lastError.isNotBlank() && hasSnapshot
+            val emergency = schedule?.emergency?.active == true
+
+            // Row 1 ETA segment (VoltFlow UA wording by state).
+            val etaDisplay: String
+            val etaColor: Int
+            when {
+                soc < 0 -> {
+                    etaDisplay = ""
+                    etaColor = palette.textSecondary
+                }
+                stale -> {
+                    etaDisplay = "· Немає зв’язку"
+                    etaColor = palette.textSecondary
+                }
+                else -> when (state) {
+                    BatteryState.CHARGING -> {
+                        etaDisplay = if (soc >= config.targetSoc) {
+                            "· Заряджено"
+                        } else if (etaSeconds >= 0) {
+                            "· До ${config.targetSoc}%: ${BatteryEtaCalculator.formatDurationCompact(etaSeconds)}"
+                        } else {
+                            "· Зарядка"
+                        }
+                        etaColor = ContextCompat.getColor(context, R.color.power_charge)
+                    }
+                    BatteryState.DISCHARGING -> {
+                        etaDisplay = if (etaSeconds >= 0) {
+                            "· Залишок: ${BatteryEtaCalculator.formatDurationCompact(etaSeconds)}"
+                        } else {
+                            "· Розрядка"
+                        }
+                        etaColor = ContextCompat.getColor(
+                            context,
+                            if (emergency) R.color.schedule_off else R.color.power_discharge
+                        )
+                    }
+                    BatteryState.IDLE -> {
+                        etaDisplay = if (soc >= config.targetSoc) "· Заряджено" else "· Очікування"
+                        etaColor = palette.textSecondary
+                    }
+                }
+            }
 
             val statusText = when {
                 isLoading -> "…"
-                lastError.isNotBlank() && hasSnapshot -> "Офлайн · ${formatFetched(fetchedAt)}"
-                lastError.isNotBlank() -> "Нет данных"
                 hasSnapshot -> formatFetched(fetchedAt)
+                lastError.isNotBlank() -> "—"
                 else -> context.getString(R.string.widget_waiting_short)
             }
 
             val nowCal = Calendar.getInstance()
             val nowMinute = nowCal.get(Calendar.HOUR_OF_DAY) * 60 + nowCal.get(Calendar.MINUTE)
 
-            val outageLine: String
-            var outageIsEmergency = false
+            // Row 3: left status + countdown | right detail (VoltFlow UA states 1–5).
+            var lineLeft = ""
+            var lineDuration = ""
+            var lineRight = ""
+            var lineIsBadge = false
+            val dotColor: Int
+            val leftColor: Int
+            val lastOutageHm = outageState.lastOutageEpochMs?.let { formatFetched(it) }
             when {
-                schedule?.emergency?.active == true -> {
-                    outageIsEmergency = true
-                    val msg = schedule.emergency.message?.take(60)
-                    outageLine = if (msg.isNullOrBlank()) "ЭКСТРЕННЫЕ ОТКЛЮЧЕНИЯ" else "ЭКСТРЕННЫЕ · $msg"
+                emergency -> {
+                    dotColor = ContextCompat.getColor(context, R.color.schedule_off)
+                    leftColor = palette.textSecondary
+                    lineLeft = if (gridOnline == false) {
+                        if (lastOutageHm != null) "Без світла з $lastOutageHm" else "Без світла"
+                    } else {
+                        "Світло є"
+                    }
+                    lineRight = "ЕКСТРЕНІ · без графіка"
+                    lineIsBadge = true
                 }
-                hasSnapshot && gridOnline == false -> {
-                    val outagePart = outageState.lastOutageEpochMs?.let { "Откл: ${formatTime(it)}" } ?: "Нет сети"
-                    val nextOn = schedule?.let { ScheduleLogic.nextOn(it, nowMinute) }
-                    val restorePart = nextOn?.let { "Вкл: ${ScheduleLogic.formatNextOn(it)}" }
-                    outageLine = if (restorePart != null) "$outagePart · $restorePart" else outagePart
+                stale -> {
+                    dotColor = palette.textSecondary
+                    leftColor = palette.textSecondary
+                    lineLeft = "Дані від ${formatFetched(fetchedAt)} · Натисніть для оновлення"
                 }
                 hasSnapshot && gridOnline == true -> {
+                    dotColor = ContextCompat.getColor(context, R.color.schedule_on)
+                    leftColor = palette.textPrimary
                     val nextChange = schedule?.let { ScheduleLogic.nextChange(it, nowMinute) }
-                    outageLine = if (nextChange != null && nextChange.statusAfter == SlotStatus.OFF) {
+                    if (nextChange != null && nextChange.statusAfter == SlotStatus.OFF) {
                         val at = nowMinute + nextChange.minutesUntil
-                        if (at < 1440) "Сеть · откл: ${ScheduleLogic.formatMinute(at)}"
-                        else "Сеть · откл: завтра ${ScheduleLogic.formatMinute(at - 1440)}"
+                        lineLeft = if (at < 1440) {
+                            "Світло є до ${ScheduleLogic.formatMinute(at)}"
+                        } else {
+                            "Світло є до завтра ${ScheduleLogic.formatMinute(at - 1440)}"
+                        }
+                        lineDuration = "(${BatteryEtaCalculator.formatDurationShort(nextChange.minutesUntil)})"
+                    } else if (nextChange != null && nextChange.statusAfter == SlotStatus.MAYBE) {
+                        val at = nowMinute + nextChange.minutesUntil
+                        val timeStr = if (at < 1440) {
+                            ScheduleLogic.formatMinute(at)
+                        } else {
+                            "завтра ${ScheduleLogic.formatMinute(at - 1440)}"
+                        }
+                        lineLeft = "Можливо відключення о $timeStr"
+                        lineDuration = "(${BatteryEtaCalculator.formatDurationShort(nextChange.minutesUntil)})"
                     } else {
-                        "Сеть"
+                        lineLeft = "Світло є"
+                    }
+                    lineRight = outageState.lastOutageEpochMs?.let { "Відкл. ${formatTime(it)}" } ?: ""
+                }
+                hasSnapshot && gridOnline == false -> {
+                    dotColor = ContextCompat.getColor(context, R.color.schedule_off)
+                    leftColor = palette.textSecondary
+                    lineLeft = if (lastOutageHm != null) "Немає з $lastOutageHm" else "Немає світла"
+                    val nextOn = schedule?.let { ScheduleLogic.nextOn(it, nowMinute) }
+                    if (nextOn != null) {
+                        val untilMin = if (nextOn.dayOffset == 0) {
+                            nextOn.minuteOfDay - nowMinute
+                        } else {
+                            (1440 - nowMinute) + nextOn.minuteOfDay
+                        }
+                        lineDuration = "(${BatteryEtaCalculator.formatDurationShort(untilMin)})"
+                        lineRight = "Увімк. ${ScheduleLogic.formatNextOn(nextOn)}"
                     }
                 }
-                else -> outageLine = context.getString(R.string.widget_waiting_short)
+                else -> {
+                    dotColor = palette.textSecondary
+                    leftColor = palette.textSecondary
+                    lineLeft = context.getString(R.string.widget_waiting_short)
+                }
             }
 
             val extraLine = buildString {
+                voltage?.let { append(String.format(Locale.US, "%.1f В", it)); append(" · ") }
                 when (state) {
                     BatteryState.CHARGING -> append("Заряд ${AppStore.getLastPChargeW(context)} Вт")
-                    BatteryState.DISCHARGING -> append("Разряд ${AppStore.getLastPowerW(context)} Вт")
-                    BatteryState.IDLE -> append("Ожидание")
+                    BatteryState.DISCHARGING -> append("Розряд ${AppStore.getLastPowerW(context)} Вт")
+                    BatteryState.IDLE -> append("Очікування")
                 }
-                AppStore.getLastHomeLoadW(context)?.let { append(" · Дом $it Вт") }
+                AppStore.getLastHomeLoadW(context)?.let { append(" · Навантаження $it Вт") }
                 val gridV = AppStore.getLastGridVoltageVolts(context)
-                if (gridV > 0) append(" · Сеть ${gridV.toInt()} В")
+                if (gridV > 0) append(" · Мережа ${gridV.toInt()} В")
             }
+
+            val stripBitmap = createScheduleStripBitmap(
+                context = context,
+                schedule = schedule,
+                nowMinute = nowMinute,
+                emergency = emergency,
+                dimmed = stale,
+                palette = palette
+            )
 
             val refreshIntent = Intent(context, BatteryWidgetProvider::class.java).apply {
                 action = ACTION_REFRESH
@@ -319,13 +509,14 @@ class BatteryWidgetProvider : AppWidgetProvider() {
 
                 val views = RemoteViews(context.packageName, layoutRes).apply {
                     setInt(R.id.widget_root, "setBackgroundResource", palette.bgRes)
-                    setImageViewResource(R.id.widget_state_icon, stateIconRes(state))
+                    setImageViewResource(
+                        R.id.widget_state_icon,
+                        widgetStateIconRes(state, soc, config.targetSoc)
+                    )
                     setTextViewText(R.id.widget_soc, socText)
-                    setTextColor(R.id.widget_soc, socColor(context, soc))
+                    setTextColor(R.id.widget_soc, palette.textPrimary)
                     setTextViewText(R.id.widget_eta, etaDisplay)
-                    setTextColor(R.id.widget_eta, stateColor(context, state, palette))
-                    setTextViewText(R.id.widget_voltage, voltageText)
-                    setTextColor(R.id.widget_voltage, palette.textPrimary)
+                    setTextColor(R.id.widget_eta, etaColor)
                     setProgressBar(
                         R.id.widget_progress,
                         100,
@@ -334,11 +525,26 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                     )
                     setTextViewText(R.id.widget_updated, statusText)
                     setTextColor(R.id.widget_updated, palette.textSecondary)
-                    setTextViewText(R.id.widget_outage, outageLine)
-                    setTextColor(
-                        R.id.widget_outage,
-                        if (outageIsEmergency) ContextCompat.getColor(context, R.color.schedule_off) else palette.textSecondary
+                    setTextViewText(R.id.widget_grid_dot, "●")
+                    setTextColor(R.id.widget_grid_dot, dotColor)
+                    setTextViewText(R.id.widget_outage, lineLeft)
+                    setTextColor(R.id.widget_outage, leftColor)
+                    setTextViewText(R.id.widget_outage_duration, lineDuration)
+                    setTextColor(R.id.widget_outage_duration, palette.textSecondary)
+                    // RemoteViews' public setInt takes a single argument, so badge
+                    // insets are faked with spaces inside the badge text.
+                    setTextViewText(
+                        R.id.widget_outage_end,
+                        if (lineIsBadge) " $lineRight " else lineRight
                     )
+                    if (lineIsBadge) {
+                        setTextColor(R.id.widget_outage_end, palette.badgeErrorText)
+                        setInt(R.id.widget_outage_end, "setBackgroundResource", palette.badgeErrorBgRes)
+                    } else {
+                        setTextColor(R.id.widget_outage_end, palette.textSecondary)
+                        setInt(R.id.widget_outage_end, "setBackgroundResource", android.R.color.transparent)
+                    }
+                    setImageViewBitmap(R.id.widget_schedule_strip, stripBitmap)
                     if (isBig) {
                         setTextViewText(R.id.widget_extra, extraLine)
                         setTextColor(R.id.widget_extra, palette.textSecondary)

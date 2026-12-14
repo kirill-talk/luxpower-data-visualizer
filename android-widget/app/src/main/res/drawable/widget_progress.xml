@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- VoltFlow UA battery bar: full-radius track, emerald gradient fill (scale-driven by ProgressBar). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
-            <corners android:radius="6dp" />
+            <corners android:radius="999dp" />
             <solid android:color="#64748B" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
-        <scale android:scaleWidth="100%">
+        <scale android:scaleGravity="start" android:scaleWidth="100%">
             <shape android:shape="rectangle">
-                <corners android:radius="6dp" />
-                <solid android:color="#10B981" />
+                <corners android:radius="999dp" />
+                <gradient
+                    android:angle="0"
+                    android:endColor="#22C55E"
+                    android:startColor="#00883C"
+                    android:type="linear" />
             </shape>
         </scale>
     </item>
