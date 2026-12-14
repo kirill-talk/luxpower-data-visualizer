@@ -48,6 +48,31 @@ class ScheduleLogicTest {
     }
 
     @Test
+    fun formatMinuteMidnightEnd() {
+        assertEquals("24:00", ScheduleLogic.formatMinute(1440))
+        assertEquals("23:59", ScheduleLogic.formatMinute(1439))
+        assertEquals("00:00", ScheduleLogic.formatMinute(0))
+    }
+
+    @Test
+    fun nextSlotStartCrossesMidnight() {
+        // Screenshot case: 23:56 inside a scheduled OFF slot that ends at 24:00;
+        // grid is actually on, so the next scheduled OFF is tomorrow's first OFF.
+        val s = snapshot(
+            tomorrow = listOf(
+                ScheduleSlot(0, 180, SlotStatus.OFF),
+                ScheduleSlot(180, 1440, SlotStatus.ON)
+            )
+        )
+        val nextOff = ScheduleLogic.nextSlotStart(s, 1436, SlotStatus.OFF)
+        assertEquals(NextOn(1, 0), nextOff)
+        assertEquals(4, ScheduleLogic.minutesUntil(1436, nextOff!!))
+        // And the next ON from inside today's OFF slot is today 12:00 (720) in the default fixture.
+        assertEquals(NextOn(0, 720), ScheduleLogic.nextOn(snapshot(), 400))
+        assertEquals(320, ScheduleLogic.minutesUntil(400, NextOn(0, 720)))
+    }
+
+    @Test
     fun nextChangeCountdown() {
         val s = snapshot()
         val change = ScheduleLogic.nextChange(s, 100)

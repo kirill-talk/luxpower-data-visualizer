@@ -290,11 +290,15 @@
                     android:layout_height="wrap_content"
                     android:text="@string/label_capacity_kwh" />
 
-                <EditText
-                    android:id="@+id/edit_capacity_kwh"
-                    style="@style/LuxField"
-                    android:hint="7.68"
-                    android:inputType="numberDecimal" />
+                <!-- Read-only: ємність береться з API інвертора (batCapacity) -->
+                <TextView
+                    android:id="@+id/text_capacity_value"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="14sp" />
             </LinearLayout>
 
             <View
@@ -320,11 +324,14 @@
                     android:layout_height="wrap_content"
                     android:text="@string/label_min_soc" />
 
-                <EditText
-                    android:id="@+id/edit_min_soc"
-                    style="@style/LuxField"
-                    android:hint="15"
-                    android:inputType="number" />
+                <TextView
+                    android:id="@+id/text_min_soc_value"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="14sp" />
             </LinearLayout>
 
             <View
@@ -350,11 +357,14 @@
                     android:layout_height="wrap_content"
                     android:text="@string/label_target_soc" />
 
-                <EditText
-                    android:id="@+id/edit_target_soc"
-                    style="@style/LuxField"
-                    android:hint="100"
-                    android:inputType="number" />
+                <TextView
+                    android:id="@+id/text_target_soc_value"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>
 

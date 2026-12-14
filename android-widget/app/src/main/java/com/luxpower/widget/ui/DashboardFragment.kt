@@ -294,19 +294,25 @@ class DashboardFragment : Fragment() {
             emergency?.active == true -> "Графік тимчасово не діє"
             schedule == null -> if (snap.gridOnline) "Світло є" else "Немає світла"
             snap.gridOnline -> {
-                ScheduleLogic.nextChange(schedule, nowMinute)
-                    ?.takeIf { it.statusAfter == SlotStatus.OFF }
-                    ?.let { "До відключення: ${BatteryEtaCalculator.formatDurationShort(it.minutesUntil)}" }
+                // Actual grid is on (possibly earlier than scheduled): count down
+                // to the next scheduled OFF slot start, today or tomorrow.
+                ScheduleLogic.nextSlotStart(schedule, nowMinute, SlotStatus.OFF)
+                    ?.let {
+                        "До відключення: ${
+                            BatteryEtaCalculator.formatDurationShort(
+                                ScheduleLogic.minutesUntil(nowMinute, it)
+                            )
+                        }"
+                    }
                     ?: "Світло є"
             }
             else -> {
                 ScheduleLogic.nextOn(schedule, nowMinute)?.let { next ->
-                    val untilMin = if (next.dayOffset == 0) {
-                        next.minuteOfDay - nowMinute
-                    } else {
-                        (1440 - nowMinute) + next.minuteOfDay
-                    }
-                    "До увімкнення: ${BatteryEtaCalculator.formatDurationShort(untilMin)}"
+                    "До увімкнення: ${
+                        BatteryEtaCalculator.formatDurationShort(
+                            ScheduleLogic.minutesUntil(nowMinute, next)
+                        )
+                    }"
                 } ?: "Немає світла"
             }
         }

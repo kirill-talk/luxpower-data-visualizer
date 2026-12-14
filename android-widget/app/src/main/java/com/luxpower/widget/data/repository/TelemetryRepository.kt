@@ -122,7 +122,14 @@ class TelemetryRepository(
         val prevOutage = AppStore.getOutageState(appContext)
         val newOutage = OutageTracker.onSnapshot(prevOutage, raw.gridOnline, state, powerW, now)
 
-        val config = AppStore.getBatteryConfig(appContext)
+        // Battery/forecast parameters come from the inverter API (batCapacity),
+        // not from user-editable settings; persist the effective config so the
+        // dashboard, widget and read-only settings rows all show the same values.
+        val config = com.luxpower.widget.domain.BatteryConfig.fromApiCapacityAh(
+            raw.batCapacityAh,
+            AppStore.getBatteryConfig(appContext)
+        )
+        AppStore.saveBatteryConfig(appContext, config)
         val effectivePower = newOutage.smoothedPowerW ?: powerW.toDouble()
         val etaSeconds = BatteryEtaCalculator.etaSeconds(raw.soc, state, effectivePower, config)
         val etaText = BatteryEtaCalculator.etaText(raw.soc, state, etaSeconds, config)

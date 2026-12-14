@@ -34,9 +34,9 @@ class SettingsFragment : Fragment() {
     private lateinit var editAccount: EditText
     private lateinit var editPassword: EditText
     private lateinit var editSerial: EditText
-    private lateinit var editCapacityKwh: EditText
-    private lateinit var editMinSoc: EditText
-    private lateinit var editTargetSoc: EditText
+    private lateinit var capacityValue: TextView
+    private lateinit var minSocValue: TextView
+    private lateinit var targetSocValue: TextView
     private lateinit var spinnerScheduleSource: Spinner
     private lateinit var editScheduleCustomUrl: EditText
     private lateinit var labelScheduleCustomUrl: View
@@ -74,9 +74,9 @@ class SettingsFragment : Fragment() {
         editAccount = view.findViewById(R.id.edit_account)
         editPassword = view.findViewById(R.id.edit_password)
         editSerial = view.findViewById(R.id.edit_serial)
-        editCapacityKwh = view.findViewById(R.id.edit_capacity_kwh)
-        editMinSoc = view.findViewById(R.id.edit_min_soc)
-        editTargetSoc = view.findViewById(R.id.edit_target_soc)
+        capacityValue = view.findViewById(R.id.text_capacity_value)
+        minSocValue = view.findViewById(R.id.text_min_soc_value)
+        targetSocValue = view.findViewById(R.id.text_target_soc_value)
         spinnerScheduleSource = view.findViewById(R.id.spinner_schedule_source)
         editScheduleCustomUrl = view.findViewById(R.id.edit_schedule_custom_url)
         labelScheduleCustomUrl = view.findViewById(R.id.label_schedule_custom_url)
@@ -149,10 +149,7 @@ class SettingsFragment : Fragment() {
         editPassword.hint = getString(if (hasPassword) R.string.hint_password else R.string.hint_password_new)
         editSerial.setText(AppStore.getSerial(ctx))
 
-        val battery = AppStore.getBatteryConfig(ctx)
-        editCapacityKwh.setText(formatKwh(battery.capacityWh))
-        editMinSoc.setText(battery.minSoc.toString())
-        editTargetSoc.setText(battery.targetSoc.toString())
+        updateBatteryRows()
 
         spinnerScheduleSource.setSelection(
             when (AppStore.getScheduleSourceMode(ctx)) {
@@ -235,11 +232,6 @@ class SettingsFragment : Fragment() {
 
     private fun saveForm(): Boolean {
         val ctx = requireContext()
-        val capacityKwh = editCapacityKwh.text.toString().trim().replace(',', '.').toDoubleOrNull()
-        if (capacityKwh == null || capacityKwh <= 0) {
-            statusText.text = "Вкажіть коректну ємність АКБ у кВт·год"
-            return false
-        }
 
         val mode = selectedMode()
         AppStore.saveConnectionConfig(
@@ -252,14 +244,8 @@ class SettingsFragment : Fragment() {
             serial = editSerial.text.toString()
         )
 
-        AppStore.saveBatteryConfig(
-            ctx,
-            BatteryConfig(
-                capacityWh = capacityKwh * 1000.0,
-                minSoc = editMinSoc.text.toString().toIntOrNull() ?: AppStore.getBatteryConfig(ctx).minSoc,
-                targetSoc = editTargetSoc.text.toString().toIntOrNull() ?: AppStore.getBatteryConfig(ctx).targetSoc
-            )
-        )
+        // Battery capacity/thresholds intentionally not saved from the form:
+        // they are derived from the inverter API on every telemetry refresh.
 
         AppStore.saveScheduleConfig(
             ctx,
@@ -299,6 +285,7 @@ class SettingsFragment : Fragment() {
                 selectedGroup()
             )
             updateScheduleUpdatedLabel()
+            updateBatteryRows()
             if (result.isSuccess) {
                 val soc = AppContainer.telemetryRepository.state.value.snapshot?.soc
                 statusText.text = if (soc != null) "Збережено · SOC $soc%" else "Збережено"
@@ -333,6 +320,14 @@ class SettingsFragment : Fragment() {
             }
             BatteryWidgetProvider.updateAllWidgets(requireContext())
         }
+    }
+
+    /** Read-only battery rows: values come from the inverter API (see TelemetryRepository). */
+    private fun updateBatteryRows() {
+        val battery = AppStore.getBatteryConfig(requireContext())
+        capacityValue.text = "${formatKwh(battery.capacityWh)} кВт·год"
+        minSocValue.text = "${battery.minSoc}%"
+        targetSocValue.text = "${battery.targetSoc}%"
     }
 
     private fun updateScheduleUpdatedLabel() {

@@ -53,10 +53,12 @@
                 android:textColor="#22C55E"
                 android:textSize="13sp" />
 
-            <View
+            <!-- NOTE: plain <View> spacers crash RemoteViews inflation ("Class not allowed"); empty TextView is the safe spacer -->
+            <TextView
                 android:layout_width="0dp"
                 android:layout_height="1dp"
-                android:layout_weight="1" />
+                android:layout_weight="1"
+                android:text="" />
 
             <TextView
                 android:id="@+id/widget_updated"
@@ -144,10 +146,12 @@
                 android:textColor="#94A3B8"
                 android:textSize="12sp" />
 
-            <View
+            <!-- NOTE: plain <View> spacers crash RemoteViews inflation ("Class not allowed"); empty TextView is the safe spacer -->
+            <TextView
                 android:layout_width="0dp"
                 android:layout_height="1dp"
-                android:layout_weight="1" />
+                android:layout_weight="1"
+                android:text="" />
 
             <TextView
                 android:id="@+id/widget_outage_end"

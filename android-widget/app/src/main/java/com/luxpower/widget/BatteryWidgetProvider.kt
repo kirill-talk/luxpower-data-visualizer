@@ -422,15 +422,20 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 hasSnapshot && gridOnline == true -> {
                     dotColor = ContextCompat.getColor(context, R.color.schedule_on)
                     leftColor = palette.textPrimary
+                    // Grid is actually on (possibly earlier than scheduled): count
+                    // down to the next scheduled OFF slot start, today or tomorrow.
+                    val nextOff = schedule?.let {
+                        ScheduleLogic.nextSlotStart(it, nowMinute, SlotStatus.OFF)
+                    }
                     val nextChange = schedule?.let { ScheduleLogic.nextChange(it, nowMinute) }
-                    if (nextChange != null && nextChange.statusAfter == SlotStatus.OFF) {
-                        val at = nowMinute + nextChange.minutesUntil
-                        lineLeft = if (at < 1440) {
-                            "Світло є до ${ScheduleLogic.formatMinute(at)}"
+                    if (nextOff != null) {
+                        val untilMin = ScheduleLogic.minutesUntil(nowMinute, nextOff)
+                        lineLeft = if (nextOff.dayOffset == 0) {
+                            "Світло є до ${ScheduleLogic.formatMinute(nextOff.minuteOfDay)}"
                         } else {
-                            "Світло є до завтра ${ScheduleLogic.formatMinute(at - 1440)}"
+                            "Світло є до завтра ${ScheduleLogic.formatMinute(nextOff.minuteOfDay)}"
                         }
-                        lineDuration = "(${BatteryEtaCalculator.formatDurationShort(nextChange.minutesUntil)})"
+                        lineDuration = "(${BatteryEtaCalculator.formatDurationShort(untilMin)})"
                     } else if (nextChange != null && nextChange.statusAfter == SlotStatus.MAYBE) {
                         val at = nowMinute + nextChange.minutesUntil
                         val timeStr = if (at < 1440) {
@@ -451,11 +456,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                     lineLeft = if (lastOutageHm != null) "Немає з $lastOutageHm" else "Немає світла"
                     val nextOn = schedule?.let { ScheduleLogic.nextOn(it, nowMinute) }
                     if (nextOn != null) {
-                        val untilMin = if (nextOn.dayOffset == 0) {
-                            nextOn.minuteOfDay - nowMinute
-                        } else {
-                            (1440 - nowMinute) + nextOn.minuteOfDay
-                        }
+                        val untilMin = ScheduleLogic.minutesUntil(nowMinute, nextOn)
                         lineDuration = "(${BatteryEtaCalculator.formatDurationShort(untilMin)})"
                         lineRight = "Увімк. ${ScheduleLogic.formatNextOn(nextOn)}"
                     }
@@ -479,14 +480,21 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 if (gridV > 0) append(" · Мережа ${gridV.toInt()} В")
             }
 
-            val stripBitmap = createScheduleStripBitmap(
-                context = context,
-                schedule = schedule,
-                nowMinute = nowMinute,
-                emergency = emergency,
-                dimmed = stale,
-                palette = palette
-            )
+            val stripBitmap = try {
+                createScheduleStripBitmap(
+                    context = context,
+                    schedule = schedule,
+                    nowMinute = nowMinute,
+                    emergency = emergency,
+                    dimmed = stale,
+                    palette = palette
+                )
+            } catch (_: Exception) {
+                // Never let strip drawing take the whole widget down.
+                Bitmap.createBitmap(720, 18, Bitmap.Config.ARGB_8888).apply {
+                    eraseColor(palette.trackColor)
+                }
+            }
 
             val refreshIntent = Intent(context, BatteryWidgetProvider::class.java).apply {
                 action = ACTION_REFRESH

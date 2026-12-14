@@ -9,20 +9,36 @@ object ScheduleLogic {
     }
 
     /** Next ON start strictly after [minuteOfDay], crossing into tomorrow when needed. */
-    fun nextOn(schedule: ScheduleSnapshot, minuteOfDay: Int): NextOn? {
-        if (schedule.emergency.active) return null
-        val todayOn = schedule.today
-            .filter { it.status == SlotStatus.ON && it.startMin > minuteOfDay }
-            .minByOrNull { it.startMin }
-        if (todayOn != null) return NextOn(0, todayOn.startMin)
+    fun nextOn(schedule: ScheduleSnapshot, minuteOfDay: Int): NextOn? =
+        nextSlotStart(schedule, minuteOfDay, SlotStatus.ON)
 
-        val tomorrowOn = schedule.tomorrow
-            ?.filter { it.status == SlotStatus.ON }
+    /**
+     * First slot with [status] starting strictly after [minuteOfDay] (today, then
+     * tomorrow). Used for countdowns to the next scheduled OFF/ON regardless of
+     * whether the actual grid state currently matches the schedule.
+     */
+    fun nextSlotStart(schedule: ScheduleSnapshot, minuteOfDay: Int, status: SlotStatus): NextOn? {
+        if (schedule.emergency.active) return null
+        val todaySlot = schedule.today
+            .filter { it.status == status && it.startMin > minuteOfDay }
+            .minByOrNull { it.startMin }
+        if (todaySlot != null) return NextOn(0, todaySlot.startMin)
+
+        val tomorrowSlot = schedule.tomorrow
+            ?.filter { it.status == status }
             ?.minByOrNull { it.startMin }
-        if (tomorrowOn != null) return NextOn(1, tomorrowOn.startMin)
+        if (tomorrowSlot != null) return NextOn(1, tomorrowSlot.startMin)
 
         return null
     }
+
+    /** Minutes from [minuteOfDay] until a [NextOn] point (same or next day). */
+    fun minutesUntil(fromMinute: Int, target: NextOn): Int =
+        if (target.dayOffset == 0) {
+            target.minuteOfDay - fromMinute
+        } else {
+            (1440 - fromMinute) + target.minuteOfDay
+        }
 
     /** Time until the status at [minuteOfDay] changes (today only, then tomorrow start). */
     fun nextChange(schedule: ScheduleSnapshot, minuteOfDay: Int): NextChange? {
@@ -59,6 +75,7 @@ object ScheduleLogic {
     }
 
     fun formatMinute(minuteOfDay: Int): String {
+        if (minuteOfDay >= 1440) return "24:00"
         val h = (minuteOfDay / 60).coerceIn(0, 23)
         val m = minuteOfDay % 60
         return "%02d:%02d".format(h, m)

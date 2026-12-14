@@ -290,7 +290,7 @@ class ScheduleFragment : Fragment() {
 
         statusBadge.visibility = View.VISIBLE
         when {
-            gridOnline == false -> {
+            !tomorrow && gridOnline == false -> {
                 statusBadge.text = "Робота від АКБ"
                 statusBadge.setBackgroundResource(R.drawable.bg_pill_error_container)
                 statusBadge.setTextColor(ContextCompat.getColor(ctx, R.color.on_error_container))
@@ -324,55 +324,51 @@ class ScheduleFragment : Fragment() {
             return
         }
 
-        when (status) {
-            SlotStatus.ON -> {
-                val change = ScheduleLogic.nextChange(snapshot, nowMinute)
-                val offChange = change?.takeIf { it.statusAfter == SlotStatus.OFF }
-                summaryLabel.text = "До відключення"
-                if (offChange != null) {
-                    summaryText.text = BatteryEtaCalculator.formatDurationShort(offChange.minutesUntil)
-                    val at = nowMinute + offChange.minutesUntil
-                    val timeStr = if (at < 1440) {
-                        ScheduleLogic.formatMinute(at)
-                    } else {
-                        "завтра о ${ScheduleLogic.formatMinute(at - 1440)}"
-                    }
-                    val actualNote = snap?.let {
-                        correlationNote(it.gridOnline, status)
-                    }
-                    summarySub.text = buildString {
-                        append("Наступне планове вимкнення о $timeStr")
-                        actualNote?.let { append(" · "); append(it) }
-                    }
+        // Effective current period: actual grid telemetry wins over the schedule
+        // (power is often given/removed earlier than planned). Without telemetry,
+        // fall back to the scheduled status at the current minute.
+        val effectiveOn = gridOnline ?: (status == SlotStatus.ON)
+        if (status == SlotStatus.MAYBE && gridOnline == null) {
+            summaryLabel.text = "Можливо відключення"
+            summaryText.text = "Стежте за мережею"
+            summarySub.text = "Фактичний стан мережі показує Головна"
+            return
+        }
+
+        if (effectiveOn) {
+            summaryLabel.text = "До відключення"
+            val nextOff = ScheduleLogic.nextSlotStart(snapshot, nowMinute, SlotStatus.OFF)
+            if (nextOff != null) {
+                val untilMin = ScheduleLogic.minutesUntil(nowMinute, nextOff)
+                summaryText.text = BatteryEtaCalculator.formatDurationShort(untilMin)
+                val timeStr = if (nextOff.dayOffset == 0) {
+                    ScheduleLogic.formatMinute(nextOff.minuteOfDay)
                 } else {
-                    summaryText.text = "Світло є"
-                    summarySub.text = ""
+                    "завтра о ${ScheduleLogic.formatMinute(nextOff.minuteOfDay)}"
                 }
-            }
-            SlotStatus.OFF -> {
-                summaryLabel.text = "До увімкнення"
-                val nextOn = ScheduleLogic.nextOn(snapshot, nowMinute)
-                if (nextOn != null) {
-                    val untilMin = if (nextOn.dayOffset == 0) {
-                        nextOn.minuteOfDay - nowMinute
-                    } else {
-                        (1440 - nowMinute) + nextOn.minuteOfDay
-                    }
-                    summaryText.text = BatteryEtaCalculator.formatDurationShort(untilMin)
-                    val actualNote = snap?.let { correlationNote(it.gridOnline, status) }
-                    summarySub.text = buildString {
-                        append("Увімкнення за графіком: ${ScheduleLogic.formatNextOn(nextOn)}")
-                        actualNote?.let { append(" · "); append(it) }
-                    }
-                } else {
-                    summaryText.text = "Немає світла"
-                    summarySub.text = "Час увімкнення невідомий"
+                val actualNote = correlationNote(effectiveOn, status)
+                summarySub.text = buildString {
+                    append("Наступне планове вимкнення о $timeStr")
+                    actualNote?.let { append(" · "); append(it) }
                 }
+            } else {
+                summaryText.text = "Світло є"
+                summarySub.text = correlationNote(effectiveOn, status).orEmpty()
             }
-            SlotStatus.MAYBE -> {
-                summaryLabel.text = "Можливо відключення"
-                summaryText.text = "Стежте за мережею"
-                summarySub.text = "Фактичний стан мережі показує Головна"
+        } else {
+            summaryLabel.text = "До увімкнення"
+            val nextOn = ScheduleLogic.nextSlotStart(snapshot, nowMinute, SlotStatus.ON)
+            if (nextOn != null) {
+                val untilMin = ScheduleLogic.minutesUntil(nowMinute, nextOn)
+                summaryText.text = BatteryEtaCalculator.formatDurationShort(untilMin)
+                val actualNote = correlationNote(effectiveOn, status)
+                summarySub.text = buildString {
+                    append("Увімкнення за графіком: ${ScheduleLogic.formatNextOn(nextOn)}")
+                    actualNote?.let { append(" · "); append(it) }
+                }
+            } else {
+                summaryText.text = "Немає світла"
+                summarySub.text = "Час увімкнення невідомий"
             }
         }
     }
@@ -412,7 +408,17 @@ class ScheduleFragment : Fragment() {
                 (16 * density).toInt(), (16 * density).toInt(),
                 (16 * density).toInt(), (16 * density).toInt()
             )
-            setBackgroundResource(if (isNow && !dimmed) R.drawable.bg_active_interval else R.drawable.bg_card_16)
+            setBackgroundResource(
+                if (isNow && !dimmed) {
+                    when (slot.status) {
+                        SlotStatus.ON -> R.drawable.bg_active_interval
+                        SlotStatus.OFF -> R.drawable.bg_active_interval_off
+                        SlotStatus.MAYBE -> R.drawable.bg_active_interval_maybe
+                    }
+                } else {
+                    R.drawable.bg_card_16
+                }
+            )
             alpha = if (dimmed) 0.55f else 1f
         }
 
@@ -451,7 +457,9 @@ class ScheduleFragment : Fragment() {
                     ctx,
                     when {
                         dimmed -> R.color.on_surface_variant
-                        isNow -> R.color.on_primary_container
+                        isNow && slot.status == SlotStatus.ON -> R.color.on_primary_container
+                        isNow && slot.status == SlotStatus.OFF -> R.color.on_error_container
+                        isNow -> R.color.on_secondary_container
                         else -> R.color.on_surface_variant
                     }
                 )
@@ -477,7 +485,14 @@ class ScheduleFragment : Fragment() {
                 ).apply { topMargin = (12 * density).toInt() }
                 max = 100
                 progress = elapsedPct
-                progressDrawable = ContextCompat.getDrawable(ctx, R.drawable.widget_progress)
+                progressDrawable = ContextCompat.getDrawable(
+                    ctx,
+                    when (slot.status) {
+                        SlotStatus.ON -> R.drawable.widget_progress
+                        SlotStatus.OFF -> R.drawable.widget_progress_off
+                        SlotStatus.MAYBE -> R.drawable.widget_progress_maybe
+                    }
+                )
             })
         }
         return row

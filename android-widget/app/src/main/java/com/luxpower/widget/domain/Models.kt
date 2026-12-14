@@ -12,7 +12,32 @@ data class BatteryConfig(
     val capacityWh: Double = 7680.0,
     val minSoc: Int = 15,
     val targetSoc: Int = 100
-)
+) {
+    companion object {
+        /** BMS cutoff and charge target are fixed (same constants as the web client). */
+        const val FIXED_MIN_SOC = 15
+        const val FIXED_TARGET_SOC = 100
+
+        /** LiFePO4 nominal voltage: 16S × 3.2V. */
+        const val NOMINAL_VOLTAGE_V = 51.2
+
+        /**
+         * Effective config for ETA: capacity derived from the inverter API's
+         * `batCapacity` (Ah), thresholds fixed. Falls back to the stored
+         * capacity when the API does not report it (e.g. older proxy payloads).
+         */
+        fun fromApiCapacityAh(capacityAh: Double?, fallback: BatteryConfig): BatteryConfig {
+            val derivedWh = capacityAh
+                ?.takeIf { it in 10.0..1000.0 }
+                ?.let { it * NOMINAL_VOLTAGE_V }
+            return BatteryConfig(
+                capacityWh = derivedWh ?: fallback.capacityWh,
+                minSoc = FIXED_MIN_SOC,
+                targetSoc = FIXED_TARGET_SOC
+            )
+        }
+    }
+}
 
 /** Raw fields parsed from a Luxpower runtime response. Optional fields use -1 / null. */
 data class RawTelemetry(
