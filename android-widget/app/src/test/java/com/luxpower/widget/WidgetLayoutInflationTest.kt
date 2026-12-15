@@ -6,6 +6,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RemoteViews
 import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,9 +40,15 @@ class WidgetLayoutInflationTest {
 
     @Test
     fun compactWidgetLayoutInflates() {
-        val root = applyWidget(R.layout.widget_battery)
+        val root = applyWidget(R.layout.widget_battery_v2)
         assertNotNull(root.findViewById<ImageView>(R.id.widget_schedule_strip))
         assertNotNull(root.findViewById<ImageView>(R.id.widget_state_icon))
+        // Settings gear was removed in 1.2.5; the view stays (gone) only so the
+        // provider can re-hide it on launchers caching old hierarchies.
+        assertEquals(
+            android.view.View.GONE,
+            root.findViewById<android.widget.TextView>(R.id.widget_btn_settings).visibility
+        )
     }
 
     private fun absoluteTop(view: android.view.View, root: android.view.View): Int {
@@ -62,7 +69,7 @@ class WidgetLayoutInflationTest {
     @Test
     fun compactWidgetFitsMinimumHeight() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val root = applyWidget(R.layout.widget_battery)
+        val root = applyWidget(R.layout.widget_battery_v2)
         val density = context.resources.displayMetrics.density
         val widthPx = (360 * density).toInt()
         val heightPx = (56 * density).toInt()
@@ -89,7 +96,7 @@ class WidgetLayoutInflationTest {
 
     @Test
     fun bigWidgetLayoutInflates() {
-        val root = applyWidget(R.layout.widget_battery_big)
+        val root = applyWidget(R.layout.widget_battery_big_v2)
         assertNotNull(root.findViewById<ImageView>(R.id.widget_schedule_strip))
         assertNotNull(root.findViewById<android.widget.TextView>(R.id.widget_extra))
     }

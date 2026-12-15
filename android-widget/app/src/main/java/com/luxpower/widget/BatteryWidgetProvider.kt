@@ -17,6 +17,8 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
 import android.os.Bundle
+import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import androidx.work.BackoffPolicy
@@ -548,7 +550,9 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 val options: Bundle = appWidgetManager.getAppWidgetOptions(appWidgetId)
                 val minHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 56)
                 val isBig = minHeightDp >= 100
-                val layoutRes = if (isBig) R.layout.widget_battery_big else R.layout.widget_battery
+                // v2 layout ids: a fresh id invalidates launcher template caches
+                // that kept re-applying actions to the pre-1.2.5 hierarchy.
+                val layoutRes = if (isBig) R.layout.widget_battery_big_v2 else R.layout.widget_battery_v2
 
                 val views = RemoteViews(context.packageName, layoutRes).apply {
                     setInt(R.id.widget_root, "setBackgroundResource", palette.bgRes)
@@ -604,6 +608,18 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                     setOnClickPendingIntent(R.id.widget_root, dashboardPendingIntent)
                     setOnClickPendingIntent(R.id.widget_schedule_block, schedulePendingIntent)
                     setOnClickPendingIntent(R.id.widget_btn_refresh, refreshPendingIntent)
+                    // Some launchers (MIUI/Poco) cache the inflated widget
+                    // hierarchy and on update only re-apply RemoteViews
+                    // actions, ignoring new XML structure — a cached
+                    // pre-1.2.5 hierarchy would resurrect the settings gear
+                    // (shifting time/refresh away from the edge) and the old
+                    // smaller refresh glyph. Re-assert both at runtime.
+                    setViewVisibility(R.id.widget_btn_settings, View.GONE)
+                    setTextViewTextSize(
+                        R.id.widget_btn_refresh,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        if (isBig) 21f else 18f
+                    )
                 }
                 appWidgetManager.updateAppWidget(appWidgetId, views)
             }

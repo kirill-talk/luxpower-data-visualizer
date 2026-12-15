@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- VoltFlow UA widget 4x1: state icon + SOC + ·ETA | time + refresh;
+<!-- VoltFlow UA widget 4x1 (v2 layout id — new id invalidates launcher widget
+     template caches that kept serving the pre-1.2.5 hierarchy on MIUI/Poco):
+     state icon + SOC + ·ETA | time + refresh;
      thin battery bar; grid status row; full-bleed 8dp schedule strip at the bottom edge.
      Root horizontal padding is zero so the strip bleeds edge-to-edge; the inner
      container carries symmetric 8dp/8dp side and 2dp/2dp top/bottom padding, and
@@ -96,6 +98,23 @@
                 android:textColor="#94A3B8"
                 android:textSize="18sp"
                 android:textStyle="bold" />
+
+            <!-- Removed in 1.2.5 but kept (gone) so the provider can hide it at
+                 runtime: launchers reusing a cached pre-1.2.5 hierarchy would
+                 otherwise keep showing the gear and shift time/refresh left. -->
+            <TextView
+                android:id="@+id/widget_btn_settings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:paddingStart="2dp"
+                android:paddingTop="1dp"
+                android:paddingEnd="1dp"
+                android:paddingBottom="1dp"
+                android:text="⚙"
+                android:textColor="#94A3B8"
+                android:textSize="14sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Row 2: ultra-thin battery bar -->
