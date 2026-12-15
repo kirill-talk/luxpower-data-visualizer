@@ -10,7 +10,7 @@
     <string name="widget_waiting_short">Немає даних</string>
     <string name="settings_title">Налаштування</string>
     <string name="settings_subtitle">Підключення, батарея, графік відключень та оформлення</string>
-    <string name="settings_version">v1.2.6</string>
+    <string name="settings_version">v1.2.7</string>
     <string name="label_api_url">URL сервера</string>
     <string name="hint_api_url_proxy">https://luxpower-proxy.kirill-talk.workers.dev/api</string>
     <string name="hint_direct_base">Необов’язково · за замовчуванням eu.luxpowertek.com</string>

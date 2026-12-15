@@ -608,18 +608,54 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                     setOnClickPendingIntent(R.id.widget_root, dashboardPendingIntent)
                     setOnClickPendingIntent(R.id.widget_schedule_block, schedulePendingIntent)
                     setOnClickPendingIntent(R.id.widget_btn_refresh, refreshPendingIntent)
-                    // Some launchers (MIUI/Poco) cache the inflated widget
-                    // hierarchy and on update only re-apply RemoteViews
-                    // actions, ignoring new XML structure — a cached
-                    // pre-1.2.5 hierarchy would resurrect the settings gear
-                    // (shifting time/refresh away from the edge) and the old
-                    // smaller refresh glyph. Re-assert both at runtime.
+                    // Some launchers (MIUI/Poco) keep a snapshot of the widget
+                    // hierarchy from when the widget was added and on update
+                    // only re-apply RemoteViews actions to it, ignoring new
+                    // XML structure. Runtime actions still land there, so
+                    // re-assert everything structural that has a setter: hide
+                    // the removed settings gear and restore every text size
+                    // (an old snapshot carries pre-1.2.3 sizes, which shifts
+                    // row heights and text alignment). Margins/paddings and
+                    // the state-icon size have no RemoteViews setter — those
+                    // only refresh when the widget is removed and re-added.
                     setViewVisibility(R.id.widget_btn_settings, View.GONE)
                     setTextViewTextSize(
-                        R.id.widget_btn_refresh,
-                        TypedValue.COMPLEX_UNIT_SP,
+                        R.id.widget_soc, TypedValue.COMPLEX_UNIT_SP,
+                        if (isBig) 21f else 17f
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_eta, TypedValue.COMPLEX_UNIT_SP,
+                        if (isBig) 14f else 13f
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_updated, TypedValue.COMPLEX_UNIT_SP,
+                        if (isBig) 13f else 12f
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_grid_dot, TypedValue.COMPLEX_UNIT_SP,
+                        if (isBig) 10f else 9f
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_outage, TypedValue.COMPLEX_UNIT_SP,
+                        if (isBig) 13f else 12f
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_outage_duration, TypedValue.COMPLEX_UNIT_SP,
+                        if (isBig) 13f else 12f
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_outage_end, TypedValue.COMPLEX_UNIT_SP,
+                        if (isBig) 13f else 12f
+                    )
+                    setTextViewTextSize(
+                        R.id.widget_btn_refresh, TypedValue.COMPLEX_UNIT_SP,
                         if (isBig) 21f else 18f
                     )
+                    if (isBig) {
+                        setTextViewTextSize(
+                            R.id.widget_extra, TypedValue.COMPLEX_UNIT_SP, 13f
+                        )
+                    }
                 }
                 appWidgetManager.updateAppWidget(appWidgetId, views)
             }
