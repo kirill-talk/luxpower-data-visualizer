@@ -543,7 +543,6 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             )
             val dashboardPendingIntent = activityPendingIntent(context, "dashboard", 10)
             val schedulePendingIntent = activityPendingIntent(context, "schedule", 11)
-            val settingsPendingIntent = activityPendingIntent(context, "settings", 13)
 
             for (appWidgetId in appWidgetIds) {
                 val options: Bundle = appWidgetManager.getAppWidgetOptions(appWidgetId)
@@ -585,7 +584,16 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                         setTextColor(R.id.widget_outage_end, palette.badgeErrorText)
                         setInt(R.id.widget_outage_end, "setBackgroundResource", palette.badgeErrorBgRes)
                     } else {
-                        setTextColor(R.id.widget_outage_end, palette.textSecondary)
+                        // "Увімк. ~HH:mm" (power returns) is highlighted green;
+                        // other right-aligned details stay secondary.
+                        setTextColor(
+                            R.id.widget_outage_end,
+                            if (lineRight.startsWith("Увімк")) {
+                                ContextCompat.getColor(context, R.color.power_charge)
+                            } else {
+                                palette.textSecondary
+                            }
+                        )
                         setInt(R.id.widget_outage_end, "setBackgroundResource", android.R.color.transparent)
                     }
                     setImageViewBitmap(R.id.widget_schedule_strip, stripBitmap)
@@ -596,7 +604,6 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                     setOnClickPendingIntent(R.id.widget_root, dashboardPendingIntent)
                     setOnClickPendingIntent(R.id.widget_schedule_block, schedulePendingIntent)
                     setOnClickPendingIntent(R.id.widget_btn_refresh, refreshPendingIntent)
-                    setOnClickPendingIntent(R.id.widget_btn_settings, settingsPendingIntent)
                 }
                 appWidgetManager.updateAppWidget(appWidgetId, views)
             }
