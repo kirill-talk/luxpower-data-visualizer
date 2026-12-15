@@ -422,9 +422,14 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 }
             }
 
+            // During a manual refresh keep showing the last fetched time: replacing
+            // it with "…" (small dots floating mid-row in the monospace font) looked
+            // like broken alignment/padding in on-device screenshots, while every
+            // other element stayed pixel-identical. The final worker update always
+            // follows, so the loading state now causes no visual jump at all.
             val statusText = when {
-                isLoading -> "…"
                 hasSnapshot -> formatFetched(fetchedAt)
+                isLoading -> "…"
                 lastError.isNotBlank() -> "—"
                 else -> context.getString(R.string.widget_waiting_short)
             }
